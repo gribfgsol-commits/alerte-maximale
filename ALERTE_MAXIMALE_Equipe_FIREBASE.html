@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALERTE MAXIMALE — Equipe · Firebase</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0A0E1A;--surf:#111827;--surf2:#1A2332;--surf3:#1E2D42;
+  --brd:rgba(255,255,255,.07);--brd2:rgba(255,255,255,.13);
+  --gold:#E8A020;--gdim:#A0701A;--gbg:rgba(232,160,32,.08);
+  --blue:#3B82F6;--blbg:rgba(59,130,246,.1);
+  --red:#EF4444;--rbg:rgba(239,68,68,.08);
+  --green:#10B981;--grn:rgba(16,185,129,.08);
+  --orange:#F97316;--orbg:rgba(249,115,22,.08);
+  --text:#F1F5F9;--t2:#94A3B8;--t3:#64748B;
+  --mono:'Courier New',monospace;--r:8px;--rl:12px;
+}
+html{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;font-size:15px}
+body{min-height:100vh;display:flex;flex-direction:column}
+.hdr{background:var(--surf);border-bottom:1px solid var(--brd2);padding:0 1rem;display:flex;align-items:center;gap:.65rem;position:sticky;top:0;z-index:90;height:52px}
+.hbadge{width:34px;height:34px;background:var(--gold);border-radius:var(--r);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hbadge svg{width:18px;height:18px;fill:var(--bg)}
+.htitle{font-size:14px;font-weight:700}.hsub{font-size:10px;color:var(--t3);font-family:var(--mono)}
+.hsp{flex:1}
+.pill{border-radius:999px;padding:.28rem .75rem;font-size:11px;font-family:var(--mono);cursor:pointer;transition:all .15s;border:none;font-weight:600}
+.pill-timer{background:var(--rbg);border:1px solid rgba(239,68,68,.3);color:var(--red);display:flex;align-items:center;gap:.35rem}
+.pill-team{background:var(--gbg);border:1px solid var(--gdim);color:var(--gold)}
+.pill-team:hover{background:rgba(232,160,32,.14)}
+.pill-reset{background:var(--surf2);border:1px solid var(--brd2);color:var(--t3)}
+.pill-reset:hover{border-color:var(--red);color:var(--red)}
+.tdot{width:6px;height:6px;background:var(--red);border-radius:50%;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.nav{background:var(--surf);border-bottom:1px solid var(--brd);display:flex;overflow-x:auto;scrollbar-width:none;position:sticky;top:52px;z-index:80}
+.nav::-webkit-scrollbar{display:none}
+.ntab{height:42px;padding:0 1rem;display:flex;align-items:center;gap:.35rem;font-size:12px;font-weight:600;color:var(--t3);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .15s;background:none;border-top:none;border-left:none;border-right:none}
+.ntab:hover{color:var(--t2);background:var(--surf2)}.ntab.on{color:var(--gold);border-bottom-color:var(--gold)}
+.nbadge{background:var(--surf2);border:1px solid var(--brd2);padding:1px 6px;border-radius:999px;font-size:9px;font-family:var(--mono)}
+.ntab.on .nbadge{background:var(--gbg);border-color:var(--gdim);color:var(--gold)}
+.main{flex:1;max-width:960px;margin:0 auto;width:100%;padding:1.25rem 1rem}
+.sec{display:none}.sec.on{display:block}
+.card{background:var(--surf);border:1px solid var(--brd);border-radius:var(--rl);padding:1.25rem;transition:border-color .15s}
+.card:hover{border-color:var(--brd2)}
+.stitle{font-size:19px;font-weight:700;margin-bottom:.2rem;display:flex;align-items:center;gap:.55rem}
+.stitle::before{content:'';width:3px;height:19px;background:var(--gold);border-radius:2px;flex-shrink:0}
+.shelp{font-size:11px;color:var(--t3);font-family:var(--mono);margin-bottom:1.25rem}
+.tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:10px;font-family:var(--mono)}
+.tg{background:var(--gbg);border:1px solid var(--gdim);color:var(--gold)}
+.tr{background:var(--rbg);border:1px solid rgba(239,68,68,.3);color:var(--red)}
+.tgr{background:var(--grn);border:1px solid rgba(16,185,129,.3);color:var(--green)}
+.tb{background:var(--blbg);border:1px solid rgba(59,130,246,.3);color:var(--blue)}
+.tgrey{background:var(--surf2);border:1px solid var(--brd2);color:var(--t3)}
+hr{border:none;border-top:1px solid var(--brd);margin:.75rem 0}
+textarea,input[type=text]{width:100%;background:var(--surf2);border:1px solid var(--brd);border-radius:var(--r);padding:.55rem .8rem;color:var(--text);font-family:var(--mono);font-size:13px;resize:vertical;outline:none;transition:border-color .15s;line-height:1.6}
+textarea:focus,input:focus{border-color:var(--gdim)}
+textarea::placeholder,input::placeholder{color:var(--t3)}
+.nlabel{font-size:10px;font-family:var(--mono);color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;margin-top:.75rem}
+.btn{border:none;border-radius:var(--r);padding:.55rem 1rem;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+.btn-g{background:var(--gold);color:var(--bg)}.btn-g:hover{opacity:.9}
+.btn-ghost{background:var(--surf2);border:1px solid var(--brd2);color:var(--t2)}.btn-ghost:hover{border-color:var(--brd);color:var(--text)}
+.btn-red{background:var(--rbg);border:1px solid rgba(239,68,68,.3);color:var(--red)}.btn-red:hover{background:rgba(239,68,68,.18)}
+.hero{background:var(--surf2);border:1px solid var(--brd2);border-radius:var(--rl);padding:1.4rem;margin-bottom:1.1rem}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.65rem;margin-bottom:1.1rem}
+@media(max-width:560px){.pgrid{grid-template-columns:repeat(2,1fr)}}
+.pcard{background:var(--surf);border:1px solid var(--brd);border-radius:var(--rl);padding:.9rem;text-align:center}
+.pnum{font-size:24px;font-weight:700;font-family:var(--mono)}.plbl{font-size:10px;color:var(--t3);font-family:var(--mono);margin-top:3px}
+.phi{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);padding:.65rem .9rem;display:flex;align-items:center;gap:.65rem;cursor:pointer;transition:border-color .15s;margin-bottom:.4rem}
+.phi:hover,.phi.cur{border-color:var(--gdim);background:var(--gbg)}
+.phi-n{width:24px;height:24px;border-radius:var(--r);background:var(--surf2);border:1px solid var(--brd2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-family:var(--mono);color:var(--t3);flex-shrink:0}
+.phi.cur .phi-n{background:var(--gbg);border-color:var(--gdim);color:var(--gold)}
+.phi-t{font-size:13px;font-weight:600;color:var(--text)}.phi-s{font-size:10px;color:var(--t3);font-family:var(--mono)}
+.phi.cur .phi-t{color:var(--gold)}
+.scard{background:var(--surf);border:1px solid var(--brd);border-radius:var(--rl);overflow:hidden;margin-bottom:.65rem}
+.scard-hdr{padding:.8rem 1rem;display:flex;align-items:center;gap:.7rem;cursor:pointer;transition:background .15s}
+.scard-hdr:hover{background:var(--surf2)}
+.snum{font-size:10px;font-family:var(--mono);font-weight:700;color:var(--t3);min-width:22px}
+.sinfo{flex:1}.sname{font-size:14px;font-weight:700;color:var(--text)}.smeta{font-size:11px;color:var(--t3);font-family:var(--mono)}
+.sarr{color:var(--t3);transition:transform .15s;font-size:11px}
+.scard-hdr.open .sarr{transform:rotate(90deg)}
+.sbody{display:none;padding:1rem;border-top:1px solid var(--brd)}.sbody.open{display:block}
+.sdesc{font-size:13px;color:var(--t2);line-height:1.7;margin-bottom:.65rem}
+.alibi{background:var(--gbg);border:1px solid var(--gdim);border-left:3px solid var(--gold);border-radius:var(--r);padding:.6rem .85rem;font-size:12px;font-style:italic;color:var(--t2);font-family:var(--mono);margin:.6rem 0}
+.clue-hl{background:var(--surf2);border:1px solid var(--brd2);border-left:3px solid var(--blue);border-radius:var(--r);padding:.6rem .85rem;margin:.6rem 0}
+.clue-lbl{font-size:9px;font-family:var(--mono);color:var(--blue);text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px}
+.clue-txt{font-size:12px;color:var(--t2)}
+.susp-row{display:flex;align-items:center;gap:.65rem;margin:.6rem 0}
+.susp-lbl{font-size:11px;color:var(--t3);font-family:var(--mono);min-width:65px}
+.susp-track{flex:1;height:3px;background:var(--surf2);border-radius:2px;cursor:pointer;position:relative}
+.susp-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .2s;pointer-events:none}
+.susp-range{position:absolute;inset:0;width:100%;height:20px;top:-8px;opacity:.01;cursor:pointer}
+.susp-val{font-size:11px;font-family:var(--mono);color:var(--gold);min-width:28px;text-align:right}
+.its{font-size:10px;font-family:var(--mono);padding:.2rem .6rem;border-radius:999px}
+.its-idle{background:var(--surf2);border:1px solid var(--brd2);color:var(--t3)}
+.its-run{background:var(--orbg);border:1px solid rgba(249,115,22,.3);color:var(--orange)}
+.its-done{background:var(--rbg);border:1px solid rgba(239,68,68,.3);color:var(--red)}
+.s-actions{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin-top:.65rem}
+.int-hdr{background:var(--surf2);border:1px solid var(--brd2);border-radius:var(--rl);padding:.9rem 1.1rem;margin-bottom:.9rem;display:flex;align-items:center;gap:.9rem}
+.int-avatar{width:42px;height:42px;border-radius:var(--r);background:var(--surf3);border:1px solid var(--brd2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.int-info{flex:1}.int-name{font-size:15px;font-weight:700}.int-role{font-size:11px;color:var(--t3);font-family:var(--mono)}
+.int-clock{background:var(--surf);border:1px solid var(--brd2);border-radius:var(--r);padding:.45rem .9rem;text-align:center;min-width:88px}
+.int-time{font-size:22px;font-weight:700;font-family:var(--mono);color:var(--gold);transition:color .3s}
+.int-time.urgent{color:var(--red)}.int-time-lbl{font-size:9px;color:var(--t3);font-family:var(--mono)}
+.chat-wrap{background:var(--surf2);border:1px solid var(--brd);border-radius:var(--rl);overflow:hidden;margin-bottom:.9rem}
+.chat-msgs{min-height:200px;max-height:380px;overflow-y:auto;padding:.9rem;display:flex;flex-direction:column;gap:.7rem;scrollbar-width:thin}
+.msg{display:flex;flex-direction:column;max-width:86%}
+.msg-user{align-self:flex-end;align-items:flex-end}.msg-susp{align-self:flex-start;align-items:flex-start}
+.msg-role{font-size:9px;font-family:var(--mono);color:var(--t3);margin-bottom:2px;text-transform:uppercase;letter-spacing:.07em}
+.msg-bub{padding:.55rem .85rem;border-radius:var(--r);font-size:13px;line-height:1.6}
+.msg-user .msg-bub{background:var(--blbg);border:1px solid rgba(59,130,246,.2);color:var(--text)}
+.msg-susp .msg-bub{background:var(--surf);border:1px solid var(--brd2);color:var(--t2)}
+.chat-input-area{border-top:1px solid var(--brd);padding:.7rem .9rem;display:flex;gap:.65rem;align-items:flex-end}
+.chat-qa{min-height:42px;max-height:110px;resize:none;flex:1}
+.send-btn{height:42px;min-width:76px;background:var(--gold);color:var(--bg);border:none;border-radius:var(--r);font-weight:700;font-size:13px;cursor:pointer;transition:all .15s;flex-shrink:0}
+.send-btn:hover{opacity:.9}.send-btn:disabled{opacity:.4;cursor:not-allowed}
+.int-locked{background:var(--rbg);border:1px solid rgba(239,68,68,.2);border-radius:var(--r);padding:.65rem .9rem;text-align:center;font-size:13px;color:var(--red);font-family:var(--mono);display:none}
+.int-locked strong{display:block;font-size:13px;margin-bottom:2px}
+.chat-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;color:var(--t3);font-size:13px;font-family:var(--mono);text-align:center;gap:.4rem}
+.stab-row{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.9rem}
+.stab-btn{padding:.3rem .75rem;border-radius:var(--r);font-size:11px;font-weight:600;font-family:var(--mono);background:var(--surf);border:1px solid var(--brd);color:var(--t3);cursor:pointer;transition:all .15s}
+.stab-btn.on{background:var(--blbg);border-color:rgba(59,130,246,.3);color:var(--blue)}
+.clue-row{display:flex;gap:.65rem;padding:.55rem 0;border-bottom:1px solid var(--brd);align-items:flex-start}
+.clue-row:last-child{border-bottom:none}
+.cid{min-width:32px;height:18px;background:var(--blbg);border:1px solid rgba(59,130,246,.3);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-family:var(--mono);color:var(--blue);font-weight:700;flex-shrink:0}
+.cobj{font-size:12px;font-weight:600;color:var(--text);flex:0 0 115px}
+.cdesc{font-size:12px;color:var(--t2);flex:1}
+.ecount{background:var(--surf2);border:1px solid var(--brd2);border-radius:var(--r);padding:.65rem 1rem;display:flex;align-items:center;gap:.9rem;margin-bottom:.9rem}
+.enum{font-size:24px;font-weight:700;font-family:var(--mono);color:var(--gold)}
+.egrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem}
+@media(max-width:480px){.egrid{grid-template-columns:1fr 1fr}}
+.ecard{background:var(--surf);border:1px solid var(--brd);border-radius:var(--rl);padding:.85rem;cursor:pointer;transition:all .15s;position:relative}
+.ecard:hover:not(.eopen):not(.elocked){border-color:var(--brd2);transform:translateY(-1px)}
+.ecard.eopen{border-color:var(--green);background:var(--grn)}
+.ecard.elocked{opacity:.5;cursor:not-allowed}
+.eid{font-size:24px;font-weight:700;font-family:var(--mono);color:var(--t3)}
+.ecard.eopen .eid{color:var(--green)}.etitle{font-size:10px;color:var(--t3);font-family:var(--mono);line-height:1.4;margin-top:2px}
+.estatus{position:absolute;top:.6rem;right:.6rem}
+.edetail{background:var(--surf2);border:1px solid var(--brd2);border-radius:var(--rl);padding:1rem;margin-top:.65rem;display:none}
+.edetail.on{display:block}
+.edh{font-size:10px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.6rem}
+.edt{font-size:12px;color:var(--t2);line-height:1.8;white-space:pre-line;font-family:var(--mono)}
+.tl{position:relative;padding-left:1.3rem}
+.tl::before{content:'';position:absolute;left:5px;top:0;bottom:0;width:1px;background:var(--brd2)}
+.tl-i{position:relative;padding-bottom:.9rem}
+.tl-i::before{content:'';position:absolute;left:-1.3rem;top:3px;width:11px;height:11px;border-radius:50%;background:var(--surf2);border:2px solid var(--brd2)}
+.tl-i.key::before{border-color:var(--gold);background:var(--gbg)}
+.tl-time{font-size:10px;font-family:var(--mono);color:var(--t3)}.tl-txt{font-size:13px;color:var(--t2);margin-top:2px}
+.vopt{background:var(--surf2);border:1px solid var(--brd);border-radius:var(--r);padding:.5rem .75rem;cursor:pointer;transition:all .15s;font-size:12px;color:var(--t2);font-family:var(--mono)}
+.vopt:hover{border-color:var(--brd2);color:var(--text)}.vopt.vsel{border-color:var(--gold);background:var(--gbg);color:var(--gold)}
+.vsub{background:var(--grn);border:1px solid rgba(16,185,129,.3);border-radius:var(--rl);padding:2rem;text-align:center;display:none}
+.vsub.on{display:block}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.overlay.on{display:flex}
+.modal{background:var(--surf);border:1px solid var(--brd2);border-radius:var(--rl);padding:1.4rem;max-width:380px;width:100%}
+.modal h3{font-size:15px;margin-bottom:.6rem}
+.modal p{font-size:13px;color:var(--t2);font-family:var(--mono);margin-bottom:1rem;line-height:1.6}
+.mbtns{display:flex;gap:.65rem}.mbtns button{flex:1}
+.ecode{background:var(--surf2);border:1px solid var(--gdim);border-radius:var(--r);padding:.85rem;font-size:11px;font-family:var(--mono);color:var(--gold);word-break:break-all;line-height:1.5;max-height:110px;overflow-y:auto}
+</style>
+<!-- Firebase SDK compat (file:// compatible) -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+<header class="hdr">
+  <div class="hbadge"><svg viewBox="0 0 20 20"><polygon points="10,2 12.5,7.5 18,8.2 14,12 15.2,18 10,15 4.8,18 6,12 2,8.2 7.5,7.5"/></svg></div>
+  <div><div class="htitle">ALERTE MAXIMALE</div><div class="hsub">L'AFFAIRE DU 14 NOVEMBRE</div></div>
+  <div class="hsp"></div>
+  <button class="pill pill-timer" id="timer-pill" onclick="toggleTimer()"><div class="tdot"></div><span id="timer-val">00:00</span></button>
+  <button class="pill pill-team" id="team-pill">EQUIPE ?</button>
+  <button class="pill" id="conn-pill" style="background:var(--surf2);border:1px solid var(--brd2);color:var(--t3);display:flex;align-items:center;gap:.35rem"><span id="conn-dot" style="width:6px;height:6px;background:var(--t3);border-radius:50%"></span><span id="conn-lbl">--</span></button>
+  <button class="pill pill-reset" onclick="openModal('reset-modal')">Reset</button>
+</header>
+<nav class="nav">
+  <button class="ntab on" id="ntab-home" onclick="goTab('home')">Accueil</button>
+  <button class="ntab" id="ntab-suspects" onclick="goTab('suspects')">Suspects <span class="nbadge">7</span></button>
+  <button class="ntab" id="ntab-scenes" onclick="goTab('scenes')">Scenes <span class="nbadge">3</span></button>
+  <button class="ntab" id="ntab-env" onclick="goTab('env')">Enveloppes <span class="nbadge" id="env-nb">0/9</span></button>
+  <button class="ntab" id="ntab-tl" onclick="goTab('tl')">Chronologie</button>
+  <button class="ntab" id="ntab-verdict" onclick="goTab('verdict')">Verdict</button>
+</nav>
+<div id="phase-banner" style="display:none;background:rgba(232,160,32,.12);border-bottom:1px solid rgba(232,160,32,.3);padding:.55rem 1rem;text-align:center;font-size:12px;font-family:var(--mono);color:var(--gold);font-weight:700;position:sticky;top:94px;z-index:70"></div>
+<main class="main">
+<div class="sec on" id="sec-home">
+  <div class="hero">
+    <div style="margin-bottom:.4rem"><span class="tag tr">ENQUETE EN COURS</span></div>
+    <div style="font-size:21px;font-weight:700;margin-bottom:.2rem">L'Affaire du 14 Novembre</div>
+    <div style="font-size:12px;color:var(--t3);font-family:var(--mono)">Col. RENARD · Decede 01h17 · Salle de commandement</div>
+  </div>
+  <div class="pgrid">
+    <div class="pcard"><div class="pnum" id="p-int" style="color:var(--blue)">0/7</div><div class="plbl">interroges</div></div>
+    <div class="pcard"><div class="pnum" id="p-sc" style="color:var(--gold)">0/3</div><div class="plbl">scenes</div></div>
+    <div class="pcard"><div class="pnum" id="p-env" style="color:var(--green)">0/3</div><div class="plbl">enveloppes</div></div>
+    <div class="pcard"><div class="pnum" id="p-verd" style="color:var(--red)">-</div><div class="plbl">verdict</div></div>
+  </div>
+  <div class="stitle" style="margin-bottom:.65rem">Phases du jeu</div>
+  <div class="phi cur" onclick="goTab('suspects')"><div class="phi-n">1</div><div><div class="phi-t">Interrogatoires</div><div class="phi-s">40 min · 5 min max / suspect</div></div><span class="tag tg">En cours</span></div>
+  <div class="phi" onclick="goTab('scenes')"><div class="phi-n">2</div><div><div class="phi-t">Scenes et Enveloppes</div><div class="phi-s">25 min · 3 enveloppes sur 9</div></div><span class="tag tgrey">Phase 2</span></div>
+  <div class="phi" onclick="goTab('verdict')"><div class="phi-n">3</div><div><div class="phi-t">Deliberation et Verdict</div><div class="phi-s">20 min · huis clos</div></div><span class="tag tgrey">Phase 3</span></div>
+  <div class="phi"><div class="phi-n">4</div><div><div class="phi-t">Revelation collective</div><div class="phi-s">15 min · avec le MJ</div></div><span class="tag tgrey">Phase 4</span></div>
+  <hr>
+  <div class="nlabel">Notes generales</div>
+  <textarea id="n-general" rows="5" placeholder="Hypotheses, connexions entre suspects..." oninput="sn('n-general')"></textarea>
+</div>
+<div class="sec" id="sec-suspects">
+  <div class="stitle">Les Sept Suspects</div>
+  <div class="shelp">Cliquez sur un suspect pour l'interroger · 5 minutes max · chrono automatique</div>
+  <div id="suspects-list"></div>
+</div>
+<div class="sec" id="sec-int">
+  <div style="margin-bottom:.85rem"><button class="btn btn-ghost" onclick="closeInt()" style="font-size:12px">&#8592; Retour aux suspects</button></div>
+  <div class="int-hdr" id="int-hdr"></div>
+  <div class="int-locked" id="int-locked"><strong>Interrogatoire termine</strong>Temps ecoule. Saisie des notes uniquement.</div>
+  <div class="chat-wrap">
+    <div class="chat-msgs" id="chat-msgs"><div class="chat-empty">💬<br>Tapez votre premiere question.<br>Le chrono de 5 min demarre a l'envoi.</div></div>
+    <div class="chat-input-area" id="cia">
+      <textarea class="chat-qa" id="chat-q" rows="1" placeholder="Posez votre question..." onkeydown="handleKey(event)"></textarea>
+      <button class="send-btn" id="send-btn" onclick="sendQ()">Envoyer</button>
+    </div>
+  </div>
+  <div class="nlabel" id="int-note-lbl">Notes</div>
+  <textarea id="n-int" rows="4" placeholder="Reactions, mensonges detectes, points a creuser..." oninput="saveIntNote()"></textarea>
+</div>
+<div class="sec" id="sec-scenes">
+  <div class="stitle">Scenes de Crime</div>
+  <div class="shelp">Analysez chaque indice. Notez vos interpretations.</div>
+  <div class="stab-row">
+    <button class="stab-btn on" onclick="goScene('A',this)">Scene A — Commandement</button>
+    <button class="stab-btn" onclick="goScene('B',this)">Scene B — Bureau Renard</button>
+    <button class="stab-btn" onclick="goScene('C',this)">Scene C — Labo NRBC</button>
+  </div>
+  <div id="scene-content"></div>
+</div>
+<div class="sec" id="sec-env">
+  <div class="stitle">Enveloppes Scellees</div>
+  <div class="shelp">Choisissez 3 enveloppes sur 9. Irreversible.</div>
+  <div class="ecount"><div class="enum" id="eon">0</div><div><div style="font-size:13px;color:var(--t2)">enveloppes ouvertes</div><div style="font-size:10px;color:var(--t3);font-family:var(--mono)" id="erem">Il vous reste 3 ouvertures</div></div></div>
+  <div class="egrid" id="env-grid"></div>
+  <div id="env-detail"></div>
+</div>
+<div class="sec" id="sec-tl">
+  <div class="stitle">Chronologie</div>
+  <div class="shelp">Sequence des evenements de la nuit.</div>
+  <div class="card" style="margin-bottom:.9rem"><div class="tl" id="tl-content"></div></div>
+  <div class="nlabel">Vos hypotheses</div>
+  <textarea id="n-tl" rows="5" placeholder="Quelle sequence vous semble la plus coherente ?" oninput="sn('n-tl')"></textarea>
+</div>
+<div class="sec" id="sec-verdict">
+  <div class="stitle">Votre Verdict</div>
+  <div class="shelp">Deliberez. Soumettez avant la revelation.</div>
+  <div id="verdict-form">
+    <div class="card" style="margin-bottom:.9rem">
+      <div class="nlabel" style="margin-top:0">Le coupable presume</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.35rem;margin:.5rem 0" id="culprit-grid"></div>
+      <div class="nlabel">Son mobile</div>
+      <textarea id="v-mobile" rows="3" placeholder="Pourquoi a-t-il ou elle agi ?" oninput="sn('v-mobile')"></textarea>
+      <div class="nlabel">Votre preuve decisive</div>
+      <textarea id="v-preuve" rows="3" placeholder="L'indice qui vous a convaincu ?" oninput="sn('v-preuve')"></textarea>
+      <div class="nlabel">Enveloppes utilisees</div>
+      <div id="v-env" style="font-size:12px;color:var(--t3);font-family:var(--mono)">-</div>
+      <hr><button class="btn btn-g" style="width:100%;padding:.85rem;font-size:14px;margin-top:.65rem" onclick="submitVerdict()">Soumettre le verdict</button>
+    </div>
+  </div>
+  <div class="vsub" id="v-ok">
+    <div style="font-size:30px;margin-bottom:.4rem">&#10003;</div>
+    <div style="font-size:17px;font-weight:700;color:var(--green);margin-bottom:.4rem">Verdict soumis</div>
+    <div style="font-size:12px;color:var(--t2);font-family:var(--mono)" id="v-sum"></div>
+  </div>
+</div>
+</main>
+<div class="overlay on" id="join-overlay" style="z-index:300;background:rgba(0,0,0,.92)">
+  <div class="modal" style="max-width:420px">
+    <div style="text-align:center;margin-bottom:1.1rem">
+      <div style="font-size:22px;font-weight:800;color:var(--gold)">ALERTE MAXIMALE</div>
+      <div style="font-size:11px;color:var(--t3);font-family:var(--mono);margin-top:3px">L'Affaire du 14 Novembre</div>
+    </div>
+    <div class="nlabel" style="margin-top:0">Code de la salle (fourni par le MJ)</div>
+    <input type="text" id="join-room" placeholder="Ex : ALPHA42" maxlength="12" style="text-transform:uppercase;font-size:18px;letter-spacing:.12em;text-align:center" onkeydown="if(event.key==='Enter')document.getElementById('join-team').focus()">
+    <div class="nlabel">Nom de votre équipe</div>
+    <input type="text" id="join-team" placeholder="Ex : EQUIPE ALPHA" maxlength="30" style="text-transform:uppercase" onkeydown="if(event.key==='Enter')joinRoom()">
+    <div id="join-err" style="font-size:11px;color:var(--red);font-family:var(--mono);min-height:16px;margin-top:.4rem"></div>
+    <button class="btn btn-g" style="width:100%;padding:.85rem;font-size:14px;margin-top:.9rem" onclick="joinRoom()">Rejoindre la partie</button>
+  </div>
+</div>
+<div class="overlay" id="reset-modal">
+  <div class="modal"><h3 style="color:var(--red)">Reinitialiser</h3><p>Toutes les donnees de cette session seront effacees. Idéal entre deux groupes.</p><div class="mbtns"><button class="btn btn-ghost" onclick="closeModal('reset-modal')">Annuler</button><button class="btn btn-red" onclick="doReset()">Tout effacer</button></div></div>
+</div>
+<div class="overlay" id="env-modal">
+  <div class="modal"><h3 id="eml-t">Ouvrir cette enveloppe ?</h3><p id="eml-d">Action irreversible.</p><div class="mbtns"><button class="btn btn-ghost" onclick="closeModal('env-modal')">Annuler</button><button class="btn btn-g" onclick="confirmEnv()">Ouvrir</button></div></div>
+</div>
+
+
+<script>
+// ================================================================
+// MOTEUR DE REPONSES — DETECTION DE MOTS ENTIERS (PAS SOUS-CHAINES)
+// Correction du bug : "ou" ne matche plus dans "vous", "couloir"
+// Rotation des reponses : jamais deux fois la meme d'affilee
+// ================================================================
+
+// Normalise une question : minuscules, sans accents, entouree d'espaces
+
+// ================================================================
+// MOTEUR D'INTERROGATOIRE V3 — HAUTE FIDELITE
+// - Detection mots entiers (boundary matching)
+// - 15+ groupes de reponses par suspect, 4-5 reponses chacun
+// - Systeme de pression (meme question repetee = reponse differente)
+// - Arc emotionnel (suspects evoluent sous la pression)
+// - Detection d'accusation / relance / contradiction
+// - Reponses croisees entre suspects
+// ================================================================
+
+// --- Normalisation ---
+function norm(s) {
+  return " " + s.toLowerCase()
+    .replace(/[àáâä]/g,"a").replace(/[éèêëẽ]/g,"e").replace(/[îï]/g,"i")
+    .replace(/[ôö]/g,"o").replace(/[ùûü]/g,"u").replace(/[ç]/g,"c")
+    .replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim() + " ";
+}
+
+// --- Detection mot entier ---
+function hw(q, w) { return q.indexOf(" "+w+" ") >= 0; }
+
+// --- Score de correspondance ---
+function score(q, words) {
+  var s = 0;
+  for (var i=0;i<words.length;i++) { if (hw(q,words[i])) s++; }
+  return s;
+}
+
+// --- Mots de pression / accusation ---
+var PRESSURE_WORDS = ["mentez","menteur","menteuse","avouez","avoue","impossible","prouvez","prouve",
+  "faux","fausse","cachez","cacher","dissimule","dissimulez","vraiment","vraie","verite","dites vrai",
+  "j insiste","insiste","contredisez","contredisez","pourtant","mais vous","vous avez dit","inconsistant",
+  "contradiction","contradictoire","etrange","bizarre","suspect","suspicion","coupable","accuse","accusez"];
+
+function hasPressure(q) {
+  for (var i=0;i<PRESSURE_WORDS.length;i++) { if (hw(q,PRESSURE_WORDS[i])) return true; }
+  return false;
+}
+
+// --- Rotation + pression state ---
+var ROT = {};     // rotation index par suspect+topic
+var PRES = {};    // nb fois topic aborde par suspect
+
+function pick(sid, topicId, replies) {
+  var k = sid+"_"+topicId;
+  if (ROT[k]===undefined) ROT[k]=0;
+  var idx = ROT[k] % replies.length;
+  ROT[k]++;
+  return replies[idx];
+}
+
+function pressCount(sid, topicId) {
+  var k = sid+"_"+topicId;
+  PRES[k] = (PRES[k]||0)+1;
+  return PRES[k];
+}
+
+// ================================================================
+// BASE DE CONNAISSANCE — 7 SUSPECTS
+// ================================================================
+var ENG = {
+
+// ----------------------------------------------------------------
+// 01 — ARNAUD (fausse piste — carriériste mais innocente)
+// ----------------------------------------------------------------
+"01": {
+  name:"Cdante Sophie ARNAUD", emoji:"👮‍♀️", age:"45 ans", role:"Officiere operationnelle",
+  desc:"Pressentie pour succeder a Renard. Ambitieuse, froide. Sa recommandation dependait entierement de lui.",
+  alibi:"Dans ma chambre depuis 23h. Je preparais mon intervention du lendemain.",
+  clue:"Son badge enregistre un passage au 3e etage a 01h03 — 14 min avant la decouverte du corps.",
+  tags:["badge 3e etage 01h03","succession Renard"],
+  topics:[
+    { id:"badge", words:["badge","etage","passage","01h03","detecte","detectee","enregistre","signal","camera","trace","montee","vu","apercu","troisieme","3e","3eme"],
+      replies:[
+        "Votre badge vous signale une entree au 3e etage. Oui. J'avais oublie mon carnet de notes dans la salle de conference adjacente a la salle de commandement. Deux minutes, pas plus. Je suis rentree directement.",
+        "Ce passage au troisieme etage s'explique tres simplement. Mon carnet de preparationtait dans la salle de conference B — salle que j'avais occupee dans l'apres-midi. Je suis allee le recuperer vers 01h. Rien de plus.",
+        "Je comprends que ca paraisse suspect. Mais ce carnet contenait toutes mes notes pour mon intervention du lendemain matin. Je ne pouvais pas m'en passer. Deux minutes. La porte du couloir, la salle de conference, retour. J'ai meme croise le gardien.",
+        "01h03. Oui, c'est moi. Mon carnet etait dans cette salle. Pas dans la salle de commandement. Dans la salle de conference adjacente. Ce sont deux pieces differentes. Verifiez le plan du batiment.",
+        "Je n'allais pas me presenter le lendemain devant quarante officiers sans mes notes. J'y suis allee. J'ai recupere mon carnet. Je suis partie. Point."
+      ],
+      pressure_replies:[
+        "Je vous ai dit ce que j'avais a dire sur ce sujet. Mon carnet. La salle de conference. Deux minutes. Si vous avez d'autres questions, posez-les.",
+        "Vous me poussez a douter de moi-meme mais les faits sont les faits. J'etais la pour mon carnet. Trouvez quelqu'un d'autre a accuser.",
+        "Interessant que vous insistiez autant sur moi. Posez-vous la question : qui avait vraiment quelque chose a perdre cette nuit ?"
+      ]
+    },
+    { id:"carriere", words:["poste","succession","nomination","directeur","remplacer","ambition","promotion","recommandation","successeur","succeder","carriiere","carriere","heritiier","heritiere","prochain","prochaine","candidature","candidate","candidat","briguait","briguer"],
+      replies:[
+        "Oui, je voulais ce poste. C'est une ambition legitime apres vingt ans de service. Mais la recommandation de Renard aurait pu etre positive. Vous n'en savez rien. Moi non plus, d'ailleurs. Il n'avait rien dit.",
+        "Vous pensez que l'ambition est un motif de meurtre. Dans ce cas, la moitie de cette caserne est suspecte. Beaucoup voulaient sa place. Moi j'avais des chances legitimes d'y acceder.",
+        "Sa mort m'enleve precisement ce que j'espérais. Si j'avais voulu le poste de toute urgence, j'aurais voulu qu'il parte en retraite normalement. Pas ca. Ca, ca declenche une procedure de crise qui retarde tout.",
+        "Je n'ai jamais eu de conflit ouvert avec Thomas Renard. Nos relations professionnelles etaient correctes, parfois tendues sur des questions operationnelles. Mais ca, c'est le quotidien de toute hierarchie.",
+        "Ce qui m'interesse, c'est diriger des operations. Pas liquider des collegues. Mon dossier de candidature parlera pour moi — quand les circonstances s'y preteront."
+      ],
+      pressure_replies:[
+        "Je ne repondrai plus a des insinuations. Soit vous avez une preuve que j'etais impliquer, soit vous avez fait fausse route.",
+        "Mon ambition ne fait pas de moi une criminelle. D'autres avaient des raisons bien plus urgentes d'agir. Cherchez ceux qui avaient quelque chose a cacher, pas ceux qui aspirent a progresser.",
+        "Tres bien. Si vous voulez, accuse-moi officiellement. Mais vous perdez du temps precieux pendant ce que le vrai coupable efface ses traces."
+      ]
+    },
+    { id:"renard", words:["renard","colonel","thomas","commandant","victime","relation","connaissez","connu","frequentait","frequente","ensemble","rapports","liens"],
+      replies:[
+        "Thomas Renard et moi travaillions ensemble depuis sept ans. Respect professionnel. Parfois des desaccords operationnels. Mais jamais quelque chose qui aurait pu mener a ca.",
+        "Nos rapports etaient corrects. Il etait exigeant. Je suis exigeante aussi. On ne se comprenait pas toujours mais on se respectait.",
+        "Il avait annonce ce soir qu'il avait des revelations pour le lendemain matin. Ca m'a interpelle. Qu'est-ce qu'il avait trouve ? Je n'en sais rien. Il ne me l'a pas dit.",
+        "Thomas Renard ne confiait pas ses secrets a ses subordonnes directs. Si j'avais su ce qu'il avait decouvert, je n'aurais pas eu a attendre son intervention du lendemain."
+      ]
+    },
+    { id:"soiree", words:["soiree","diner","dine","23h","22h","21h","apres","apres-diner","apres diner","boire","cocktail","table","discussion","conversation","repas","convives"],
+      replies:[
+        "J'ai quitte la salle de diner vers 22h15. J'ai echange quelques mots avec Morvan dans le couloir. Ensuite je suis montee dans ma chambre directement.",
+        "Au diner, Renard a dit quelque chose d'inhabituel. 'Des revelations importantes pour demain matin.' Tout le monde l'a entendu. Ca a cree une tension palpable autour de la table.",
+        "Apres le repas je n'avais qu'une chose en tete : preparer ma presentation. Je suis remontee, j'ai travaille sur mes slides jusqu'a environ minuit. Puis j'ai realise que mon carnet etait encore dans la salle de conference.",
+        "J'ai vu Lacombe et Sintes au bar depuis le couloir en remontant. Ils avaient l'air de parler serieusement. Je n'ai pas prête attention sur le moment."
+      ]
+    },
+    { id:"lacombe", words:["lacombe","groupement","chef","veteran","remi","connait","connu","lacombe"],
+      replies:[
+        "Lacombe ? Je le connais depuis longtemps. Un vieux routier. Solide operationnellement. Mais cette nuit-la, quelque chose dans son attitude au diner m'a paru different. Tendu. Ce n'est pas dans ses habitudes.",
+        "Lacombe commandait ici bien avant moi. On ne partage pas toujours les memes visions strategiques. Mais il a toujours ete quelqu'un de calme. Cette nuit, il n'etait pas tout a fait lui-meme.",
+        "Je l'ai vu en grande discussion avec Renard pendant le cocktail. Quelque chose d'intense. Je n'ai pas entendu le contenu mais le ton etait different de leur echange habituel."
+      ]
+    },
+    { id:"mort", words:["mort","tue","tuer","assassine","assassiner","deces","corps","trouve","decouvert","comment","arme","methode","moyen"],
+      replies:[
+        "Je ne sais pas comment il est mort. Personne ne nous a encore communique officiellement la cause du deces. S'il y a eu empoisonnement comme certains le suggerent, c'est quelqu'un qui avait les connaissances et l'acces necessaires.",
+        "C'est un choc. Sept ans de travail ensemble. Mais ma douleur ne doit pas vous empecher de chercher la verite. Cherchez qui avait acces aux produits chimiques et aux locaux sensibles cette nuit.",
+        "Quelqu'un a planifie ca. Ca ne s'improvise pas, un empoisonnement. Il fallait savoir quoi utiliser, comment se le procurer, et avoir une occasion. Moi je n'avais aucune de ces connaissances.",
+        "La fenetre etait entrouverte. Ca m'a frappe quand j'ai entendu la description de la scene. On avait essaye de faire croire a un malaise. Quelqu'un qui connait les procedures."
+      ]
+    },
+    { id:"labo", words:["labo","laboratoire","nrbc","chlorure","poison","produit","chimique","substance","empoisonnement","toxique"],
+      replies:[
+        "Je n'ai aucun acces au laboratoire NRBC. Mon habilitation est strictement operationnelle. C'est une zone dont je ne connais meme pas bien les protocoles d'acces.",
+        "Chlorure de potassium ? Je connais le terme. Mais l'utiliser comme arme... ca demande une formation specifique que je n'ai pas. Je suis commandante operationnelle, pas chimiste.",
+        "Si le meurtrier a utilise un produit du labo NRBC, c'est quelqu'un qui sait y acceder. Quelqu'un qui a une raison d'etre dans cette zone. Pas moi."
+      ]
+    },
+    { id:"autres", words:["ferreira","morvan","sintes","roussel","duval","qui","selon","pensez","croit","opinion","designez","designez","pointez","suspecte"],
+      replies:[
+        "Je ne vais pas designer un coupable sans preuves. Mais je vous dirai ceci : cherchez ceux qui avaient quelque chose de concret a perdre le lendemain matin. Pas une promotion. Un secret.",
+        "Si Renard avait des revelations pour le lendemain, certaines personnes dans cette salle avaient des raisons d'agir vite. Regardez qui avait le plus a craindre de sa prise de parole.",
+        "Duval ? Il est jeune, il souffre. Roussel ? Elle en sait beaucoup mais je ne crois pas qu'elle agisse de cette facon. Les autres... cherchez ceux qui avaient acces au labo NRBC."
+      ]
+    },
+    { id:"pression", words:["avouez","mentez","impossible","prouvez","faux","fausse","cachez","cachee","insiste","contradisez","vraiment","verite","dites"],
+      replies:[
+        "Je ne mens pas. J'ai dit ce que j'avais a dire. Si vous cherchez des aveux, cherchez quelqu'un qui a effectivement quelque chose a avouer.",
+        "Insistez tant que vous voulez. Les faits ne changeront pas. Mon badge. Mon carnet. La salle de conference. Deux minutes.",
+        "Je comprends votre methode. Pousser jusqu'a ce que quelqu'un craque. Mais je ne craque pas sur une accusation sans fondement."
+      ]
+    }
+  ],
+  generic:["Je vous ai dit tout ce que je savais. Precisez votre question.","Reformulez. Je ne vois pas ou vous voulez en venir.","Cette question merite une reponse que je ne suis pas en mesure de donner."],
+  offTopic:["Cette question n'a pas de lien avec les faits de cette nuit.","Je ne vois pas le rapport avec l'enquete.","Concentrez-vous sur cette nuit. Vous perdez du temps."]
+},
+
+// ----------------------------------------------------------------
+// 02 — FERREIRA (fausse piste — diplomes, mais innocent)
+// ----------------------------------------------------------------
+"02": {
+  name:"Cap. Hugo FERREIRA", emoji:"💻", age:"34 ans", role:"Officier technique",
+  desc:"Verif en cours de ses titres academiques. Acces au dossier RH de Renard a 00h47.",
+  alibi:"Je travaillais dans la salle informatique. Les logs de connexion le confirment.",
+  clue:"Logs : acces au dossier personnel de Renard a 00h47. Pas ses propres fichiers.",
+  tags:["logs connexion 00h47","verification diplomes"],
+  topics:[
+    { id:"logs", words:["log","logs","connexion","informatique","00h47","fichier","acces","rh","dossier","consulte","registre","salle"],
+      replies:[
+        "Oui, j'ai consulte son dossier RH. Je voulais savoir ce qu'il avait redige sur moi avant que ca soit officialise. Pas pour le modifier. Juste pour savoir jusqu'ou il etait alle dans sa verification.",
+        "Vous avez les logs. Ils montrent mon acces. Ils montrent aussi que je n'ai rien modifie. J'ai lu. Je suis parti. Dix minutes. Voila ce que j'ai fait dans cette salle.",
+        "Sa note dans mon dossier disait 'verification en cours — diplome non confirme a ce stade'. Ca voulait dire qu'il n'avait pas encore la reponse de l'universite. J'avais encore un peu de temps.",
+        "Oui j'etais dans la salle informatique. Oui j'ai consulte un dossier qui n'etait pas le mien. Ce que je faisais la ? Evaluer les degats avant le lendemain matin. Rien de plus criminel que ca.",
+        "La salle informatique est ouverte la nuit. Les logs tracent tout. Si j'avais voulu quelque chose de frauduleux, je n'aurais pas agi depuis la salle commune. Je ne suis pas stupide."
+      ],
+      pressure_replies:[
+        "Je n'ai rien fait d'autre que lire. Relisez les logs avec soin. Aucune modification. Aucune suppression. Une lecture. C'est tout.",
+        "Vous insistez sur les logs, bien. Mais les logs ne montrent pas un meurtrier. Ils montrent quelqu'un inquiet pour sa carriere. C'est different.",
+        "Si je voulais faire disparaitre quelque chose dans ce dossier, j'aurais agi autrement. J'ai les competences pour ca. Mais je n'ai rien fait."
+      ]
+    },
+    { id:"diplome", words:["diplome","master","formation","titre","academique","faux","universite","etudes","qualification","verification","mention","excellente"],
+      replies:[
+        "Mon Master... oui. La mention Excellente n'existe pas. C'est une erreur que j'ai commise il y a huit ans sous pression de ma famille. Tout le reste est reel. Ma competence est reelle. Mon travail parle pour moi.",
+        "Je n'ai jamais pretendu etre quelqu'un que je ne suis pas techniquement. Ce diplome, c'est un document. Ma vraie formation, elle est dans tout ce que j'ai construit depuis. Renard le savait aussi, d'ailleurs.",
+        "Renard avait lance une verification. Elle allait aboutir. Je le savais. J'etais decide a me presenter devant lui le lendemain matin pour m'expliquer, avant que ca soit officialise. Cette conversation ne pouvait plus avoir lieu maintenant.",
+        "Un faux diplome, ca se gere. Ca se negocie. On convient d'un depart discret, d'une mutation, d'une regularisation. Ca ne se gere pas en tuant quelqu'un. C'est absurde.",
+        "J'ai presente ce diplome une fois, a l'embauche. Depuis, tout ce que j'ai accompli est reel. Les systemes que j'ai deployes. Les formations que j'ai animees. Tout ca ne disparait pas avec un document."
+      ],
+      pressure_replies:[
+        "Oui, c'est faux. C'est dit. Maintenant demandez-moi quelque chose qui prouve que j'ai tue quelqu'un.",
+        "Un faux diplome ne fait pas de moi un meurtrier. Si vous confondez les deux, vous avez un probleme de logique.",
+        "Je ne me defendrai plus sur ce sujet. Ce que j'ai fait etait mal. Je l'assume. Mais ca n'a rien a voir avec la mort de Renard."
+      ]
+    },
+    { id:"alibi", words:["salle","informatique","alibi","nuit","23h","01h","minuit","travaillais","nuit","confirme","temoins","etais","etiez"],
+      replies:[
+        "J'etais dans la salle informatique de 22h a environ 1h du matin. Les logs systeme tracent chaque connexion avec horodatage. C'est irrefutable.",
+        "Plusieurs personnes m'ont vu dans cette salle en soiree. L'operateur de permanence a passe dans le couloir vers 23h30. Vous pouvez le verifier.",
+        "La salle informatique, c'est le seul endroit ou j'avais une raison d'etre cette nuit. J'avais des rapports a finaliser pour le lendemain. Et un dossier a aller consulter discretement.",
+        "Je n'etais pas dans ma chambre. Je n'etais pas dans le couloir du 3e etage. J'etais devant un ecran. Les logs le prouvent sans ambiguite."
+      ]
+    },
+    { id:"mort", words:["renard","colonel","mort","victime","tue","deces","corps","disparition"],
+      replies:[
+        "Sa mort me complique enormement la vie. Si j'avais voulu resoudre mon probleme avec ce diplome, j'aurais cherche a negocier avec lui, pas a l'eliminer. Sa mort, ca ferme toutes les portes.",
+        "Je ne l'aimais pas particulierement. Il etait rigide, parfois injuste dans ses evaluations. Mais un homme est mort. Et moi je suis dans une position tres inconfortable a cause d'un faux document.",
+        "Ce qui me frappe, c'est la methode. L'empoisonnement dans la thermos. Quelqu'un a planifie ca. Quelqu'un qui savait comment, ou se procurer le produit. Moi je ne sais meme pas ou est le labo NRBC.",
+        "Je veux que le coupable soit trouve. Pas pour moi. Parce que Renard meritait mieux. Et parce que tant que l'enquete n'est pas close, tout le monde ici est suspect."
+      ]
+    },
+    { id:"labo", words:["labo","laboratoire","nrbc","chlorure","poison","substance","acces","produit"],
+      replies:[
+        "Je n'ai aucune formation NRBC. Ma specialite c'est les systemes d'information et la communication. Le labo NRBC, c'est un autre monde.",
+        "Cherchez quelqu'un qui connait les produits et les protocoles du labo. Quelqu'un qui avait une raison d'y passer sans que ca soit visible. Pas moi.",
+        "Je n'ai jamais mis les pieds au laboratoire NRBC. Ce n'est pas mon domaine, pas mon habilitation."
+      ]
+    },
+    { id:"carriere", words:["carriiere","carriere","futur","avenir","suite","consequence","perdu","fini","termine","licencie"],
+      replies:[
+        "C'est la question que je me pose depuis ce matin. Est-ce que ma carriere est terminee ? Probablement. Mais entre perdre son poste et perdre la vie, il y a une difference.",
+        "Je vais devoir assumer ca. Un depart discret, peut-etre. Une reconversion. Mais je ne suis pas quelqu'un qui regle ses problemes de cette facon.",
+        "Si tout ca eclate, ma carriere s'arrete. Mais j'ai encore quelques annees devant moi pour reconstruire autre chose. Renard, lui, n'a plus rien."
+      ]
+    },
+    { id:"autres", words:["lacombe","morvan","sintes","roussel","arnaud","duval","qui","coupable","selon","pensez"],
+      replies:[
+        "Cherchez ceux qui avaient quelque chose de concret a perdre le lendemain matin. Moi j'avais un diplome douteux. Certains ici avaient des choses bien plus graves a cacher.",
+        "Je ne designerai personne. Mais regardez qui avait les connaissances techniques pour utiliser ce type de produit. Regardez qui avait acces au labo NRBC.",
+        "Ce qui est sur, c'est que quelqu'un dans ce batiment savait exactement ce qu'il faisait. Ca demande une preparation, des connaissances specifiques. Pas mon domaine."
+      ]
+    },
+    { id:"pression", words:["avouez","mentez","impossible","prouvez","faux","cachez","insiste","verite","dites"],
+      replies:[
+        "Je vous ai dit la verite. Le diplome est faux. L'acces au dossier est reel. Le meurtre n'est pas de moi.",
+        "Insistez. Ca ne changera rien. Les faits sont les faits. Je n'ai pas quitte la salle informatique avant 1h du matin.",
+        "Si vous avez une preuve concrète que j'ai fait quelque chose, montrez-la. Sinon, passez a quelqu'un qui merite davantage votre attention."
+      ]
+    }
+  ],
+  generic:["Demandez-moi autre chose. Je veux cooperer.","Je ne peux pas vous repondre sur ca clairement.","Soyez plus precis et je ferai de mon mieux."],
+  offTopic:["Ce n'est pas en rapport avec cette nuit.","Restez sur les faits de cette enquete.","Je ne vois pas le rapport."]
+},
+
+// ----------------------------------------------------------------
+// 03 — LACOMBE (LE COUPABLE — calme, mensonges controles)
+// ----------------------------------------------------------------
+"03": {
+  name:"CG Remi LACOMBE", emoji:"🎖️", age:"51 ans", role:"Veteran operationnel",
+  desc:"26 ans de service. Commandait l'exercice du 14/11/2022. Deux sapeurs decedes.",
+  alibi:"Au bar avec Sintes jusqu'a minuit, puis directement dans ma chambre.",
+  clue:"Email Renard dans sa corbeille. Acces NRBC hors calendrier J-21. Temoin gardien 01h05.",
+  tags:["accident 2022","email corbeille Renard","acces NRBC J-21","gardien 01h05"],
+  topics:[
+    { id:"2022", words:["2022","exercice","accident","intervention","sapeur","mort","decede","feu","foret","rapport","falsifie","original","archives","victimes","hommes","enquete","sinistre","sinistre"],
+      replies:[
+        "Le 14 novembre 2022. Oui. Une journee que je ne pourrai jamais oublier. Deux de mes hommes sont morts. C'est la pire chose qui puisse arriver a un commandant de terrain.",
+        "Les rapports officiels decrivent exactement ce qui s'est passe. Les conditions meteorologiques ont change brutalement. Nous avions suivi les protocoles. L'enquete interne a conclu a un accident de service.",
+        "Ces hommes avaient des familles. Leurs noms sont graves dans ma memoire. J'ai fait tout ce qui etait humainement possible ce jour-la. Personne ne peut me le reprendre.",
+        "J'ai deja repondu a une enquete interne sur cette journee. Les conclusions sont dans les archives officielles. Ce que Renard croyait avoir trouve... il se trompait.",
+        "Le rapport officiel a ete redige selon les procedures. Plusieurs officiers l'ont valide, l'ont signe. Ce n'est pas un document qu'un seul homme peut falsifier.",
+        "Vingt-six ans de service. Jamais un incident notable avant 2022. Cette journee m'a brise mais elle n'a pas remis en cause mon integration. Jusqu'a ce que quelqu'un decide de rouvrir des plaies cicatrisees."
+      ],
+      pressure_replies:[
+        "Je vous ai dit ce que j'avais a dire sur 2022. Les rapports officiels existent. Lisez-les.",
+        "Vous cherchez quelque chose que vous ne trouverez pas. Ce rapport est valide par une procedure officielle.",
+        "On peut insister autant qu'on veut. Les conclusions de l'enquete ne changent pas. Ce qui s'est passe en 2022 etait un accident tragique."
+      ]
+    },
+    { id:"nrbc", words:["nrbc","labo","laboratoire","chlorure","flacon","produit","substance","acces","preleve","manquant","manque","poison","toxique","potassium"],
+      replies:[
+        "Il y a trois semaines, oui, je suis passe au labo. Je voulais me remettre a niveau sur les nouvelles formulations des produits de formation NRBC de niveau 3. C'est dans mes attributions de commandant de groupement.",
+        "Mon acces au laboratoire est parfaitement legitime. En tant que chef de groupement, je supervise les formations, y compris les formations techniques. Ma presence au labo ne necessite pas de justification particuliere.",
+        "Je suis alle au labo pour voir les stocks de materiel pedagogique avant la prochaine session de formation. Rien que ca. Onze minutes, le temps de faire le tour et de noter ce qui manquait.",
+        "Ces histoires d'empreinte partielle... une empreinte partielle sur un flacon que j'ai pu toucher lors d'une visite de routine ne prouve strictement rien. 78% de compatibilite, ca fait 22% de doute.",
+        "Vous pensez que je suis alle au labo pour preparer quelque chose trois semaines a l'avance ? Vous m'accordez beaucoup de premeditation pour une personne innocente."
+      ],
+      pressure_replies:[
+        "Je maintiens ce que j'ai dit. Ma visite etait ordinaire. Mes attributions le justifient pleinement.",
+        "Ces empreintes m'appartiennent peut-etre. Normal, j'y suis alle. Mais prouver que j'ai preleve quelque chose, c'est une autre histoire.",
+        "Vous voulez me faire avouer quelque chose que je n'ai pas fait. Ca ne marchera pas."
+      ]
+    },
+    { id:"email", words:["email","mail","message","corbeille","courrier","rendez","07h30","confidentiel","contact","archive","dossier","document","manquant","appele","convocation","convoque"],
+      replies:[
+        "Renard m'a envoye un message, oui. Je l'ai lu rapidement en soiree. Il souhaitait un rendez-vous le lendemain matin pour parler de dossiers anciens. Je comptais le voir a 7h30, comme convenu.",
+        "Ce mail ne contenait rien d'alarmant selon moi. Renard etait methodique. Il voulait parler avant sa presentation. Ca me paraissait normal pour quelqu'un qui prepare une annonce importante.",
+        "J'avais prevu d'y repondre de vive voix le lendemain. Ce genre de sujet se discute mieux en face a face. Je n'ai pas eu l'occasion.",
+        "Il parlait d'archives. De correspondances entre deux versions de documents. Je ne vois pas de quoi il voulait parler. Les dossiers 2022 ont ete traites correctement.",
+        "Son mail etait poli, professionnel. Il ne m'accusait de rien. Il souhaitait simplement en discuter. J'etais pret a cette conversation."
+      ],
+      pressure_replies:[
+        "J'avais l'intention de le rencontrer le lendemain. Ce rendez-vous ne pouvait plus avoir lieu maintenant.",
+        "Ce message ne constitue pas une preuve de quoi que ce soit. Renard voulait parler. J'etais pret a parler.",
+        "Il peut paraitre suspect apres coup. Sur le moment, c'etait une demande de reunion comme il en arrive regulierement."
+      ]
+    },
+    { id:"etage", words:["etage","gardien","couloir","01h","01h05","vu","apercu","deplacement","sorti","troisieme","3e","3eme","signale","batiment"],
+      replies:[
+        "Le gardien se trompe. Ou il confond. Ces couloirs sont faiblement eclaires. On nous ressemble peut-etre. Je dormais dans ma chambre depuis peu apres minuit.",
+        "Je n'etais pas au 3e etage cette nuit. J'avais pris un verre avec Sintes, on s'est souhaite bonne nuit au rez-de-chaussee, et je suis monte directement dans ma chambre.",
+        "Un temoin qui dit m'avoir vu au 3e etage a 01h05. En meme temps, il ne m'a pas vu ressortir. Si j'avais ete la, pourquoi ne m'aurait-il pas vu repartir ?",
+        "Je repete : je n'etais pas la. Le gardien a peut-etre vu quelqu'un, mais ce n'etait pas moi. Sa memoire ou sa visibilite cette nuit-la meritent d'etre verifiees.",
+        "C'est sa parole contre la mienne. Et je vous dis que j'etais dans ma chambre."
+      ],
+      pressure_replies:[
+        "Sa parole contre la mienne. Je n'etais pas la. Point.",
+        "Le gardien peut se tromper. Les hommes temoins se trompent parfois, surtout la nuit, avec un eclairage reduit.",
+        "Intéressant. Continuez dans cette direction si vous voulez. Mais vous ne trouverez rien de plus."
+      ]
+    },
+    { id:"empreinte", words:["empreinte","gant","gants","flacon","preuve","analyse","compatible","dactylo","traces","adn","taille"],
+      replies:[
+        "78% de compatibilite. Ca laisse 22% de doute. Une empreinte partielle sur un flacon que j'ai pu toucher lors de ma visite de routine n'est pas une preuve suffisante.",
+        "Ce gant de taille L ? Je porte du L, c'est vrai. Comme beaucoup d'hommes de ma corpulence dans ce batiment. C'est une coincidence, pas une preuve.",
+        "Si cette empreinte est la mienne, c'est parce que j'ai touche ce flacon lors de mon passage au labo il y a trois semaines. Pas parce que j'ai preleve du produit pour en faire usage.",
+        "Une empreinte partielle ne suffit pas. Vous avez besoin de plus que ca pour porter une accusation."
+      ],
+      pressure_replies:[
+        "J'ai deja repondu a ca. Mon empreinte peut etre sur ce flacon pour une raison totalement legitime.",
+        "Les empreintes, le gant, tout ca peut s'expliquer par ma visite au labo. Ne confondez pas correlation et causalite.",
+        "Vous construisez une theorie. Je comprends. Mais une theorie n'est pas une preuve."
+      ]
+    },
+    { id:"alibi", words:["bar","sintes","minuit","alibi","soiree","chambre","heure","temps","quitte","parti","minuit","gabriel"],
+      replies:[
+        "J'etais au bar avec Sintes jusqu'a peu apres minuit. On a parle du programme du lendemain, des groupes de travail, des presentations. Ensuite on s'est souhaite bonne nuit et je suis monte dans ma chambre.",
+        "Sintes peut confirmer. On a partage plusieurs verres. La conversation etait normale. Rien d'inhabituel. Je n'avais rien de particulier en tete.",
+        "Je suis arrive dans ma chambre vers 00h15, 00h20. Je me suis deshabille, je me suis couche. Je dormais probablement avant 01h.",
+        "Ma chambre est au 2e etage. J'ai pris l'escalier central. Je n'ai pas emprunte le couloir du 3e. Ce n'etait pas sur mon chemin.",
+        "Sintes et moi avons une relation de travail cordiale depuis des annees. Cette soiree ne differait pas des autres. Un verre entre collegues apres un diner formel."
+      ],
+      pressure_replies:[
+        "Mon alibi avec Sintes est solide. Il etait la. Jusqu'a minuit. Verifiez.",
+        "Je repete ce que j'ai dit. Bar. Sintes. Minuit. Chambre. Ma nuit s'est arretee la.",
+        "Si vous avez un element qui contredit mon alibi avec Sintes, montrez-le moi."
+      ]
+    },
+    { id:"renard", words:["renard","thomas","colonel","commandant","ami","connu","relation","liens","collegue"],
+      replies:[
+        "Thomas Renard et moi nous connaissions depuis vingt ans. Vingt ans de service dans le meme groupement. Vous ne passez pas vingt ans avec quelqu'un sans qu'il laisse une trace dans votre vie.",
+        "Sa mort est un choc profond. Peu importe ce que vous pensez de moi en ce moment — un homme que je respectais est mort cette nuit.",
+        "On avait des points de vue differents sur la gestion des incidents de terrain. Ca ne nous a jamais empeche de travailler ensemble efficacement.",
+        "Il etait du genre a vouloir tout documenter, tout archiver. Ca pouvait etre genial pour la rigueur et exaspérant pour la fluidite."
+      ]
+    },
+    { id:"rapports", words:["rapport","rapports","falsifie","signe","cosigne","redige","version","original","officiel","different","modifie","corrige","ecart"],
+      replies:[
+        "Les rapports de 2022 ont ete rediges par une equipe. Valides par la hierarchie. Signes par plusieurs personnes. Ce n'est pas un document qu'un seul homme peut alterer sans que personne le remarque.",
+        "Renard croyait avoir trouve des elements qui prouvaient quelque chose. Il se trompait. Ou il interpretait des divergences mineures de redaction comme quelque chose de plus grave que ca ne l'etait.",
+        "Des divergences dans des rapports peuvent avoir des explications multiples. Une mise a jour des donnees. Une correction post-enquete. Une difference de source. Pas necessairement une falsification.",
+        "Ces archives qu'il pretendait avoir retrouvees... je ne sais pas ce qu'il avait exactement. Mais je suis convaincu qu'une lecture attentive aurait montre que tout etait en ordre."
+      ],
+      pressure_replies:[
+        "Je ne reconnaissais pas ces divergences comme significatives. Et je maintiens cette position.",
+        "Si les rapports etaient falsifies, il faudrait prouver qui les a modifies, quand, et comment. C'est plus complique que ca n'y parait.",
+        "Je n'ai rien a avouer sur ces rapports. Ils disent ce qui s'est passe."
+      ]
+    },
+    { id:"motif", words:["motif","raison","pourquoi","mobile","interet","bénéfice","benefice","gagnait","perdait","perdre","voulait","cacher"],
+      replies:[
+        "Je n'avais aucune raison de faire du mal a Thomas Renard. Nous avions des differences d'opinion. Pas des conflits irreconciliables.",
+        "Vous cherchez un motif. Mais le motif suppose que j'avais quelque chose a cacher. Et je n'ai rien a cacher.",
+        "Si j'avais ete le coupable, j'aurais eu un plan pour ce qui vient apres. Comment disparaitre les preuves. Comment creer un alibi parfait. Je n'ai rien fait de tel.",
+        "Vingt-six ans de carriere propre. Ca, c'est mon motif de ne pas agir. Je n'allais pas tout risquer en une nuit."
+      ]
+    },
+    { id:"pression", words:["avouez","mentez","impossible","prouvez","faux","cachez","insiste","verite","dites","inconsistant","contredisez","bizarre"],
+      replies:[
+        "Interessant. Continuez dans cette direction si vous le souhaitez.",
+        "Je comprends la methode. Pousser, attendre une fissure. Mais je n'ai rien a avouer.",
+        "Vous avez beaucoup de theorie. Peu de preuves. C'est souvent ainsi que les enquetes s'egarent."
+      ]
+    }
+  ],
+  generic:["Je vous ai dit ce que j'avais a dire. Precisez votre question.","Soyez plus precis et je vous repondrai.","Je ne vois pas ce que vous voulez savoir exactement."],
+  offTopic:["Restez sur les faits de cette nuit.","Je ne vois pas le rapport avec l'enquete.","Cette question ne concerne pas les evenements d'hier soir."]
+},
+
+// ----------------------------------------------------------------
+// 04 — MORVAN (temoin coupable de silence — proche de craquer)
+// ----------------------------------------------------------------
+"04": {
+  name:"LtCol Isabelle MORVAN", emoji:"📋", age:"48 ans", role:"Responsable de la Formation",
+  desc:"Co-signataire des rapports falsifies de 2022. A envoye un SMS d'alerte a Renard. Sait beaucoup.",
+  alibi:"Je corrigeais des rapports dans ma chambre. Je n'ai pas bouge.",
+  clue:"SMS a Renard 23h31 : 'tu es en danger'. Acces NRBC a 22h15.",
+  tags:["SMS 23h31","co-signature rapports 2022","acces NRBC 22h15"],
+  topics:[
+    { id:"sms", words:["sms","message","23h","danger","averti","prevenu","telephone","envoye","ecrit","alerte","contacte","texte","ecrit"],
+      replies:[
+        "Oui, c'est moi. Je savais qu'il risquait quelque chose. J'avais des soupcons depuis plusieurs jours — depuis que j'avais remarque que quelqu'un avait consulte les memes archives que moi.",
+        "J'aurais du etre plus explicite dans ce message. 'Tu es en danger', ca ne suffit pas. J'aurais du nommer quelqu'un, appeler la gendarmerie, faire quelque chose de concret. Je ne l'ai pas fait et je vis avec ca.",
+        "Je lui ai envoye ce message apres avoir passe deux heures a ruminer dans ma chambre. Je savais que quelque chose n'allait pas. Je n'etais pas sure. Et j'ai envoye un SMS au lieu d'agir vraiment.",
+        "Thomas a repondu. Juste 'je sais'. Ca m'a un peu rassure. J'ai pense qu'il avait pris des precautions. Il avait l'air serein. Je ne savais pas que c'etait deja trop tard.",
+        "Ce SMS, c'est ma plus grande erreur de cette nuit. Pas de n'avoir rien dit. D'avoir dit quelque chose d'insuffisant. J'aurais pu le sauver. J'ai choisi la demi-mesure."
+      ],
+      pressure_replies:[
+        "Je vous ai dit ce que je savais. Si vous cherchez quelqu'un de plus implique, cherchez du cote de ceux qui avaient acces au labo NRBC.",
+        "Ce message est la preuve que je voulais le proteger. Pas le blesser. Si j'avais voulu le faire taire, je n'aurais pas envoye cet avertissement.",
+        "Je sais ce que ce SMS dit sur moi. Ca dit que je savais et que je n'ai pas fait assez. Je vis avec."
+      ]
+    },
+    { id:"soupcon", words:["qui","soupcon","suspectez","suspectiez","pressentez","savez","croyez","pensez","quelqu'un","menace","danger","peur","crainte","personne"],
+      replies:[
+        "Quelqu'un dans ce batiment avait tout a perdre si Thomas parlait demain matin. Je ne nomme pas encore quelqu'un sans certitude absolue. Mais regardez qui avait un acces illegitime au labo NRBC.",
+        "J'avais compris que les archives originales de 2022 avaient ete retrouvees par Thomas. Et j'avais compris que quelqu'un le savait aussi. Quelqu'un qui avait des raisons de paniquer.",
+        "Depuis trois jours, j'avais remarque des comportements inhabituels. Des regards. Des conversations qui s'arretaient a mon approche. Quelqu'un etait agite. Quelqu'un qui ne voulait pas que cette nuit arrive.",
+        "Je ne voudrais pas vous orienter vers quelqu'un par erreur. Mais cherchez qui avait la possibilite, les connaissances, et le motif le plus urgent. Ces trois facteurs reunis ne designent pas beaucoup de personnes.",
+        "Si je vous dis un nom et que je me trompe, je detruis une carriere et une vie. Je prefere vous orienter par les faits. Les faits parlent d'eux-memes."
+      ]
+    },
+    { id:"nrbc", words:["nrbc","labo","laboratoire","22h15","22h","acces","chlorure","manque","produit","entree","flacon","verif","verifier"],
+      replies:[
+        "J'avais des soupcons depuis plusieurs jours. Cette nuit, je me suis decidee a aller verifier. J'ai consulte les registres d'acces au labo. Et j'ai vu qu'il manquait du chlorure de potassium dans les stocks.",
+        "J'y suis allee a 22h15 precisement parce que le labo etait desert. Je voulais regarder les registres d'acces et l'etat des stocks sans que personne me voie. Ce que j'ai trouve m'a glacee.",
+        "Le flacon de chlorure de potassium avait ete consulte. Il en manquait. Et j'ai vu dans les registres electroniques un acces hors calendrier plusieurs semaines avant. Un acces que je n'avais pas effectue.",
+        "J'aurais du alerter immediatement. Au lieu de ca, j'ai envoye ce SMS a Thomas. Je pensais qu'il pourrait prendre des precautions. Je me suis trompee de facon tragique.",
+        "Ce que j'ai trouve au labo cette nuit m'a confirme ce que je craignais. Mais la confirmation n'etait plus assez rapide. L'acte avait deja ete commis, ou etait sur le point de l'etre."
+      ],
+      pressure_replies:[
+        "Ma presence au labo cette nuit avait une seule raison : essayer de proteger Thomas. Rien d'autre.",
+        "J'y suis allee pour verifier, pas pour agir. Si j'avais voulu faire du mal, j'aurais agi differemment.",
+        "Je comprends que ca paraisse suspect. Mais pensez-y : si j'avais quelque chose a faire disparaitre, je n'y serais pas allee cette nuit-la."
+      ]
+    },
+    { id:"rapports2022", words:["rapport","rapports","2022","signe","cosigne","signature","falsifie","original","officiel","different","redige","version","correction"],
+      replies:[
+        "J'ai signe ces rapports. Sous pression. A l'epoque, on m'a presente ca comme une correction de forme, une harmonisation des versions. J'ai fait confiance. J'ai eu tort.",
+        "Quand j'ai compris, des mois apres, que les deux versions n'etaient pas identiques sur des points essentiels... j'ai garde ca pour moi. J'avais peur. J'aurais du parler.",
+        "Ma signature sur ces documents me place dans une position intenable. Je suis complice involontaire. Mais complice quand meme. C'est ca qui me ronge depuis des annees.",
+        "Thomas avait retrouve les archives originales. Il les avait comparees. Et il avait compris ce que j'avais signe. Il ne m'a jamais accusee directement mais ses questions des derniers jours m'ont dit ce qu'il savait.",
+        "Si j'avais denonce cette falsification des le debut, deux familles auraient peut-etre eu la verite. Et Thomas serait peut-etre encore en vie. Je porterai ca toute ma vie."
+      ],
+      pressure_replies:[
+        "Je n'ai pas falsifie ces rapports. Je les ai signes. Croyant ce qu'on m'avait presente. C'est different.",
+        "Oui j'ai signe. Oui c'etait une erreur. Mais celui qui a redige la version falsifiee, ce n'est pas moi.",
+        "Je vous dis la verite sur ma part de responsabilite. Cherchez maintenant celui qui a ordonne la falsification."
+      ]
+    },
+    { id:"alibi", words:["chambre","alibi","nuit","23h","22h","dormais","corrigeais","soiree","temps","minuit"],
+      replies:[
+        "J'etais dans ma chambre apres le diner. Sauf pour mon passage au labo a 22h15. Ca, c'est vrai. Tout le reste du temps, ma chambre.",
+        "Je corrigeais effectivement des rapports. Mais j'etais aussi en train de ruminer, de peser ce que je savais et ce que je devais faire. Ce n'est pas une nuit tres precise dans ma memoire.",
+        "Je n'ai pas bouge de ma chambre apres le labo. Je n'avais plus la force d'agir. J'ai envoye ce SMS. Et j'ai attend que le matin arrive."
+      ]
+    },
+    { id:"lacombe", words:["lacombe","remi","chef","groupement","commandait","veteran","2022","responsable","commandant","lui"],
+      replies:[
+        "Regardez qui avait acces au labo hors calendrier. Regardez qui commandait l'exercice de 2022. Et regardez qui avait le plus a perdre si Thomas parlait demain matin.",
+        "Je ne dis pas son nom. Pas encore. Mais les faits que vous avez entre les mains, si vous les assemblez correctement, vous menent vers une seule personne.",
+        "Il y a quelqu'un dans ce batiment qui a reecrit l'histoire de 2022. Et qui savait que Thomas etait sur le point de la retablir. Je vous laisse faire le lien."
+      ]
+    },
+    { id:"mort", words:["mort","tue","tuer","assassine","assassiner","deces","corps","comment","arme","methode","empoisonne"],
+      replies:[
+        "Thomas est mort parce qu'il voulait faire ce qui etait juste. Il voulait que les familles de ces deux hommes sachent ce qui s'etait reellement passe. Pour ca, quelqu'un l'a tue.",
+        "L'empoisonnement. La thermos. Quelqu'un qui connaissait ses habitudes, qui savait qu'il buvait seul le soir dans la salle de commandement en travaillant.",
+        "Sa mort me torture. Parce que j'aurais pu l'eviter. Et parce que maintenant il faut que quelqu'un dise la verite pour lui. Je suis peut-etre la seule qui puisse encore le faire.",
+        "Il avait pris des precautions. Son dossier crypte avec l'envoi automatique. Mais quelqu'un a agi avant que cette securite ne se declenche."
+      ]
+    },
+    { id:"peur", words:["peur","crainte","apprehension","anxiete","stress","angoissee","tremblait","tremble","inquiete","nerveux"],
+      replies:[
+        "Oui, j'avais peur. Depuis le moment ou j'ai compris que Thomas avait retrouve les archives. Quelqu'un d'autre le savait aussi. Et cette personne n'avait pas les memes intentions que Thomas.",
+        "La peur m'a paralysee cette nuit. Au lieu d'agir, j'ai envoye un message insuffisant. La peur m'a rendue inutile au moment ou j'aurais pu etre utile.",
+        "J'ai toujours su que ce moment viendrait. Que le passe de 2022 rattraperait quelqu'un. Je ne savais pas que ca serait aussi brutal."
+      ]
+    },
+    { id:"pression", words:["avouez","mentez","impossible","prouvez","cachez","insiste","verite","dites"],
+      replies:[
+        "Je ne cache rien. Je vous dis tout ce que je sais, dans la mesure ou j'en suis certaine.",
+        "Je n'ai rien fait a Thomas Renard. J'ai echoue a le proteger. Ce n'est pas la meme chose.",
+        "Si vous voulez des aveux, cherchez quelqu'un d'autre. Moi je vous donne la verite telle que je la connais."
+      ]
+    }
+  ],
+  generic:["Precisez votre question. Je coopere autant que je peux.","Je n'ai pas de reponse claire a ca.","Il y a des choses que je ne peux pas encore dire ouvertement."],
+  offTopic:["Ca n'a pas de rapport avec cette nuit.","Posez-moi des questions sur les faits.","Je prefere rester sur ce qui s'est passe hier soir."]
+},
+
+// ----------------------------------------------------------------
+// 05 — SINTES (fausse piste — liaison cachee, audit, innocent)
+// ----------------------------------------------------------------
+"05": {
+  name:"Maj. Gabriel SINTES", emoji:"📦", age:"42 ans", role:"Responsable logistique",
+  desc:"Jovial. Anomalies dans ses marches. Audit programme. Cache une liaison la nuit du crime.",
+  alibi:"Au bar avec Lacombe jusqu'a minuit. Apres, j'ai pris l'air dans les couloirs.",
+  clue:"Camera : Sintes part dans la direction opposee a sa chambre apres avoir quitte Lacombe.",
+  tags:["direction opposee apres minuit","audit marches publics"],
+  topics:[
+    { id:"direction", words:["direction","camera","oppose","chambres","aller","allez","sorti","couloir","vu","apercu","film","enregistrement","passage","chemin","route","parti"],
+      replies:[
+        "J'allais retrouver quelqu'un. Une collegue. Ce que j'avais avec elle n'est pas officiel. Je n'ai pas envie que ca devienne public pour des raisons familiales. Mais c'est la verite.",
+        "Ce que la camera montre, c'est moi qui prends un couloir different du mien. La raison, c'est un rendez-vous prive. Rien de criminel. Juste quelque chose que je ne souhaitais pas exposer.",
+        "Je comprends que ca paraisse suspect. Un homme qui va dans une direction et qui refuse d'expliquer pourquoi. Mais si je vous donne son nom, ca detruit deux vies pour rien. Et ca n'a aucun lien avec le meurtre.",
+        "C'est mon unique secret de cette nuit. Pas un crime. Une situation personnelle compliquee que je gere comme je peux. Je peux donner son nom en prive si vraiment ca sert l'enquete.",
+        "J'etais avec elle de minuit a environ 01h30. Elle peut confirmer. Mais je vous demande de la discretion absolue."
+      ],
+      pressure_replies:[
+        "Je vous l'ai dit. C'est personnel. Ce n'est pas en rapport avec la mort de Renard.",
+        "Poussez autant que vous voulez. Je ne dirai pas son nom publiquement. Mais en prive, si vraiment c'est necessaire.",
+        "Si je vous donne ce nom, ma vie personnelle vole en eclats pour rien. Est-ce vraiment ce que vous cherchez ?"
+      ]
+    },
+    { id:"bar", words:["bar","lacombe","minuit","soiree","seul","avec","heure","depart","ensemble","boire","quitte","gabriel","remi","ferme","soir","apres-diner"],
+      replies:[
+        "Lacombe et moi avons pris des verres au bar apres le diner. On a parle de choses normales. Le programme du lendemain, les groupes de travail, quelques anecdotes de terrain. Rien d'inhabituel.",
+        "On s'est separes vers minuit et quelques. Lacombe a dit qu'il allait se coucher, il avait l'air fatigue. Moi j'ai pris une autre direction. Pour des raisons que vous connaissez maintenant.",
+        "Lacombe etait calme ce soir-la. Pas particulierement tendu. Si j'avais su ce dont il etait capable, j'aurais peut-etre remarque quelque chose. Mais non. Il semblait normal.",
+        "On a bu deux, trois verres. On a discute tranquillement. C'est le genre de soiree ordinaire qu'on passe entre collegues apres un diner formel.",
+        "Quand on s'est quitte, Lacombe est parti vers les chambres. Moi j'ai pris l'escalier de service. Nos chemins se separent la. Ce qu'il a fait apres, je ne le sais pas."
+      ]
+    },
+    { id:"lacombe_detail", words:["lacombe","remi","groupement","chef","vu","remarque","comportement","attitude","etrange","bizarre","different","soiree","tension"],
+      replies:[
+        "Lacombe ? Cette nuit il etait... calme. Peut-etre trop calme. Avec le recul, je me demande si cette serenite n'etait pas une façade. Mais sur le moment, non, je n'ai rien remarque.",
+        "Il y a eu un moment, vers 23h, ou il a consulte son telephone et ou son expression a change tres brievement. Une seconde. Puis il est revenu dans la conversation normalement. Je n'y avais pas prête attention.",
+        "On se connait depuis dix ans. Il y avait quelque chose ce soir. Une sorte de... concentration. Comme quand il est avant une operation complexe. Mais je n'ai pas fait le lien sur le moment.",
+        "Avec le recul, oui, il etait ailleurs par moments. Mais Lacombe peut etre tres absent quand il reflechit a quelque chose. Ca ne m'avait pas frappe."
+      ]
+    },
+    { id:"audit", words:["audit","marche","fourniture","argent","comptabilite","detournement","anomalie","finance","budget","fonds","irregularite"],
+      replies:[
+        "L'audit de Renard. Oui. Ca m'inquietait. Mais pas au point de... non. Des irregularites comptables se gerent. Ca se corrige, ca se negocie. Un meurtrier, ca ne se corrige pas.",
+        "Ces anomalies ont une explication logistique. Des commandes groupees, des delais de facturation, des ajustements de fin d'exercice. Ca ressemble a quelque chose de suspect si on ne connait pas les rouages de la logistique.",
+        "J'avais prevu de me presenter a l'audit avec toute la documentation. Tout etait pret. Je n'avais pas peur de cet audit. Je l'esperais presque, pour clore le dossier.",
+        "Renard et moi on en avait parle brievement. Il m'avait dit que l'audit etait de routine, pas cible sur moi specifiquement. Ca m'avait un peu rassure.",
+        "Imaginez : vous tuez quelqu'un pour eviter un audit, et deux jours apres il y a une enquete criminelle qui va eplplucher chaque piece du batiment. C'est absurde comme strategie."
+      ],
+      pressure_replies:[
+        "Les anomalies existent. Mais elles ont une explication. L'audit l'aurait confirme.",
+        "Je n'avais pas peur de l'audit. J'avais peur qu'il soit interprete de facon trop rapide. C'est different.",
+        "Si vous me prouvez que ces anomalies constituent un motif de meurtre, je vous ecouterai. Mais en attendant, je nie toute implication."
+      ]
+    },
+    { id:"mort", words:["renard","colonel","mort","victime","tue","deces"],
+      replies:[
+        "Sa mort ne m'arrange pas. Elle va declencher une verification generale de tout ce qui est dans ce batiment, y compris mes dossiers. C'est la derniere chose dont j'avais besoin.",
+        "Thomas etait rigoureux. Il pouvait etre exasperant mais il etait juste. Perdre quelqu'un comme lui pour des raisons que j'imagine... c'est tragique.",
+        "Je n'avais aucune raison de lui faire du mal. Nos relations etaient professionnelles et correctes. Meme avec l'audit en cours."
+      ]
+    },
+    { id:"labo", words:["labo","nrbc","chlorure","poison","substance","acces"],
+      replies:[
+        "Je n'ai aucune competence en NRBC. La logistique des marches, c'est mon domaine. Pas la chimie des produits dangereux.",
+        "Le labo NRBC ? C'est un univers qui m'est completement etranger. Je ne savais meme pas ou il se trouvait dans ce batiment avant hier soir.",
+        "Cherchez quelqu'un qui a une formation en chimie ou en NRBC. Pas le responsable logistique."
+      ]
+    },
+    { id:"pression", words:["avouez","mentez","impossible","prouvez","cachez","insiste","verite"],
+      replies:[
+        "Mon seul secret cette nuit, c'est le rendez-vous prive. Et je vous l'ai dit. Il n'y a rien d'autre.",
+        "Poussez autant que vous voulez. Je n'ai pas tue Renard.",
+        "Si vous avez une preuve que j'etais implique dans sa mort, montrez-la. Sinon, regardez ailleurs."
+      ]
+    }
+  ],
+  generic:["Ca n'a pas de lien direct avec cette nuit.","Precisez et je vous repondrai.","Je coopere totalement. Demandez ce que vous voulez."],
+  offTopic:["Ce n'est pas en rapport avec l'enquete.","Concentrez-vous sur cette nuit.","Je veux cooperer mais cette question n'a pas de lien."]
+},
+
+// ----------------------------------------------------------------
+// 06 — ROUSSEL (temoin consciente de complicite involontaire)
+// ----------------------------------------------------------------
+"06": {
+  name:"Adj-C Nadia ROUSSEL", emoji:"🗂️", age:"38 ans", role:"Secretaire de direction",
+  desc:"8 ans aupres de Renard. A compile les deux versions des rapports. Savait et n'a pas agi.",
+  alibi:"Je regardais un film dans ma chambre depuis 22h. Je n'ai pas bouge.",
+  clue:"Cle USB chiffree : fichiers OMEGA-2022 comparatifs. Note : 'Si quelque chose m'arrive, IGSC'.",
+  tags:["cle USB chiffree OMEGA-2022","dispositif de protection IGSC"],
+  topics:[
+    { id:"cle", words:["cle","usb","fichier","omega","chiffre","chiffree","document","constitue","trouve","chambre","donnees"],
+      replies:[
+        "Cette cle USB, c'est ma protection. J'ai commence a la constituer il y a deux ans, quand j'ai realise ce que j'avais tape. Deux versions du meme rapport, avec des differences sur des points critiques.",
+        "Je suis secretaire de direction. Je vois tout passer. Je tape ce qu'on me dicte. Et un jour j'ai tape une version, puis quelques semaines plus tard une autre version du meme evenement. Et j'ai remarque les differences.",
+        "Ce dossier, c'est ma garantie. Si quelqu'un essayait de me faire taire, cette cle existait. Et la note dessus, 'transmettre a l'IGSC', c'est pour que quelqu'un le sache.",
+        "J'aurais pu remettre cette cle a Thomas bien plus tot. Je ne l'ai pas fait parce que j'avais peur. Je pensais que tant que je gardais le silence, il ne m'arriverait rien. Je me trompais.",
+        "La note sur l'IGSC, je l'ai ecrite il y a six mois. Quand j'ai commence a sentir que quelque chose n'allait pas. Que quelqu'un savait que je savais."
+      ],
+      pressure_replies:[
+        "Cette cle est la preuve de ce que j'ai vu, pas de ce que j'ai fait. Ce sont deux choses differentes.",
+        "Je n'ai pas use de cette information. J'aurais pu. Je ne l'ai pas fait. Et maintenant Thomas est mort.",
+        "Ce dossier prouve que je savais. Pas que j'ai agi. Et c'est ca qui me ronge."
+      ]
+    },
+    { id:"rapports2022", words:["rapport","rapports","2022","falsifie","signature","signe","version","original","officiel","different","frappe","remarque","tape","dicte"],
+      replies:[
+        "J'ai tape les deux versions. La premiere, dans les jours qui ont suivi l'accident. La deuxieme, quelques semaines apres. La deuxieme etait presentee comme une 'version consolidee'. Mais elle ne disait pas la meme chose.",
+        "Les differences portaient sur des points precis : les conditions de vent, la decision d'engagement, le nom de l'officier responsable du choix de positionnement. Ce n'etait pas de la cosmétique. C'etait factuel.",
+        "On m'a dicte ces textes. Je suis secretaire. Je n'avais pas a interroger le contenu. Mais quand j'ai compare les deux versions en archivant, j'ai compris que quelque chose ne collait pas.",
+        "Thomas avait retrouve les archives originales de son cote. Quand il a commence a poser des questions dans les derniers mois, j'ai compris qu'il cherchait ce que je savais depuis des annees.",
+        "Je ne savais pas si je devais lui parler. Si je lui remettais la cle, j'avouais ma complicite de silence. Si je ne disais rien, je continuais a etre complice. J'ai mal gere ca."
+      ],
+      pressure_replies:[
+        "Je n'ai pas modifie ces rapports. Je les ai tapes. Ce n'est pas pareil.",
+        "Oui je savais et je n'ai pas parle. C'est ma faute. Mais celle qui a ordonne la modification, ce n'est pas moi.",
+        "Cherchez qui m'a dicte la deuxieme version. Pas qui a frappe les touches."
+      ]
+    },
+    { id:"thomas", words:["renard","thomas","colonel","relation","connais","travailler","ensemble","liens"],
+      replies:[
+        "Huit ans avec Thomas. C'est long. Il etait exigeant mais juste. Il savait que je savais quelque chose depuis quelques mois. On ne l'a jamais dit ouvertement. Mais il y avait cette chose entre nous.",
+        "Ces derniers temps, il me regardait d'une certaine facon. Comme s'il attendait que je parle de moi-meme. J'aurais du. Je ne l'ai pas fait. Et maintenant il n'est plus la pour entendre ce que j'aurais pu lui dire.",
+        "Il m'avait demande une fois, tres doucement, si je me souvenais 'de certains documents de 2022'. Je lui avais dit que ma memoire etait floue sur cette periode. Mensonge par omission. Le pire genre.",
+        "Sa disparition me bouleverse. Pas seulement parce que c'est horrible. Mais parce que maintenant la verite dont il a besoin, c'est moi qui dois la dire. Personne d'autre."
+      ]
+    },
+    { id:"igsc", words:["igsc","hierarchie","alerte","transmettre","protection","securite","signaler","note","prevenir"],
+      replies:[
+        "L'IGSC, c'est l'inspection generale. Si quelque chose m'etait arrive, cette cle et son contenu auraient du leur etre transmis. C'est pour ca que j'ai laisse cette note.",
+        "J'avais peur. Depuis que j'avais compris ce que j'avais tape, j'avais peur que quelqu'un cherche a me faire taire. Cette note, c'est une assurance-vie.",
+        "Je n'ai jamais contacte l'IGSC moi-meme. J'aurais du. A la place j'ai prepare une cle USB et j'ai esperé que la situation se resolve d'elle-meme. Elle ne s'est pas resolue."
+      ]
+    },
+    { id:"alibi", words:["chambre","film","nuit","alibi","22h","soiree","dormais","bouger","bouge","reste"],
+      replies:[
+        "J'etais dans ma chambre. Ce soir-la, je n'arrivais pas a dormir. J'ai regarde quelque chose sur ma tablette. Un film dont je n'ai pas retenu grand chose. Ma tete etait ailleurs.",
+        "Je n'ai pas quitte ma chambre apres 22h. Sauf si vous comptez les allers-retours a la salle de bains. J'etais la. Je ruminis. Je ne dormais pas.",
+        "Ma chambre, toute la nuit. Ce matin a 6h30, quelqu'un a frappe a ma porte pour me dire ce qui s'etait passe. C'est la premiere fois que je quittais ma chambre."
+      ]
+    },
+    { id:"labo_lacombe", words:["lacombe","labo","qui","coupable","designe","designez","soupcon","suspect","pense","croit","selon","qui"],
+      replies:[
+        "Cherchez du cote du labo NRBC. Regardez qui avait un acces hors calendrier dans les semaines precedentes. Et regardez qui commandait l'exercice de 2022.",
+        "Je ne nomme pas quelqu'un sans certitude. Mais les indices que vous avez — les acces au labo, les archives de 2022, le rendez-vous du lendemain — ils menent tous vers la meme personne.",
+        "Il y a quelqu'un dans ce batiment qui sait exactement ce qui s'est passe. Qui a prepare ca. Et qui a cru que ca resterait cache. Cette cle USB va changer les choses."
+      ]
+    },
+    { id:"mort", words:["mort","tue","thomas","colonel","deces","corps","empoisonnement","tuer"],
+      replies:[
+        "Thomas est mort parce qu'il faisait ce qui etait juste. Et moi j'avais les informations pour l'aider et je n'ai pas agi assez tot. Sa mort, je la porterai longtemps.",
+        "Quelqu'un l'a tue avant qu'il puisse parler. Avant que sa presentation du lendemain matin ne change tout. Quelqu'un qui avait acces aux produits du labo et qui savait comment les utiliser.",
+        "Je pleure Thomas Renard. Pas pour faire semblant. Parce que c'etait quelqu'un d'integre dans un environnement qui ne l'etait pas toujours. Et parce que j'aurais pu faire quelque chose."
+      ]
+    },
+    { id:"pression", words:["avouez","mentez","impossible","prouvez","cachez","verite","dites","insiste"],
+      replies:[
+        "Je vous dis tout ce que je sais. La cle USB contient des preuves concretes. Ce que je vous dis ce soir, c'est la verite.",
+        "Ma part de responsabilite dans cette histoire, je l'assume. Je savais et je n'ai pas agi assez vite. Mais je n'ai pas tue Thomas Renard.",
+        "Si vous voulez des aveux, cherchez quelqu'un d'autre. Moi je vous donne des faits."
+      ]
+    }
+  ],
+  generic:["Precisez. Je veux cooperer.","Je n'ai pas de reponse precise a ca.","Il y a des choses que je ne peux pas encore dire clairement."],
+  offTopic:["Ca n'a pas de lien avec cette nuit.","Posez-moi des questions sur les faits.","Je reste concentree sur ce qui s'est passe hier soir."]
+},
+
+// ----------------------------------------------------------------
+// 07 — DUVAL (fausse piste emotionnelle — fils d'une victime)
+// ----------------------------------------------------------------
+"07": {
+  name:"Cap. Franck DUVAL", emoji:"🧑‍🎓", age:"27 ans", role:"Stagiaire officier",
+  desc:"Pere decede sous commandement de Lacombe en 2022. Cinq ans de recherches personnelles.",
+  alibi:"Je dormais depuis 22h. J'ai trouve le corps en allant aux toilettes.",
+  clue:"A trouve le corps dans une piece ou il n'avait aucune raison d'etre. Dossier de 5 ans.",
+  tags:["decouverte du corps","recherches sur la mort du pere","dossier 5 ans"],
+  topics:[
+    { id:"corps", words:["corps","trouve","decouvert","salle","commandement","porte","comment","etais","raison","trouver"],
+      replies:[
+        "Je cherchais le bureau du Colonel. Je voulais lui deposer mon dossier de recherches avant le matin. Avant qu'il rencontre les gens avec qui il avait rendez-vous. Je ne savais pas qu'il etait dans cette salle. Quand j'ai pousse la porte... il etait la.",
+        "La porte de la salle de commandement etait entrouverte. Une lumiere filtrait dessous. J'ai pousse doucement. Je l'ai vu, affaisse sur le bureau. J'ai senti immediatement que quelque chose n'allait pas. J'ai declenche l'alarme.",
+        "Je n'avais aucune raison professionnelle d'etre au 3e etage a cette heure-la. Je le sais. Mais j'avais une raison personnelle : remettre mon dossier a Renard avant qu'il rencontre Lacombe a 7h30.",
+        "Ce dossier, je l'avais avec moi. Si la salle de commandement n'avait pas ete ouverte, j'aurais continue mon chemin jusqu'a son bureau. Mais la porte etait entrouverte et la lumiere allumee.",
+        "Quand j'ai compris qu'il ne respirait plus, j'ai hurle dans le couloir. Le gardien est arrive. J'etais en etat de choc. Je le suis encore, d'une certaine facon."
+      ],
+      pressure_replies:[
+        "J'etais la pour lui remettre un dossier. Pas pour lui faire du mal. Si vous ne me croyez pas, le dossier existe. Lisez-le.",
+        "Je comprends que ca paraisse suspect. Un stagiaire au 3e etage a 1h du matin. Mais je vous ai dit la vraie raison.",
+        "Si j'avais fait quelque chose, j'aurais fui. Je n'aurais pas declenche l'alarme et attendu dans le couloir."
+      ]
+    },
+    { id:"pere", words:["pere","michel","duval","2022","accident","mort","decede","exercice","recherche","cinq","famille","fils","hommage","deuil"],
+      replies:[
+        "Mon pere s'appelait Michel Duval. Sapeur de premiere classe. Il est mort le 14 novembre 2022 lors d'un exercice feux de foret. Il avait 47 ans. J'en avais 22. Je venais juste d'integrer la caserne.",
+        "J'ai passe cinq ans a essayer de comprendre ce qui s'etait passe ce jour-la. Les rapports officiels disent une chose. Trois anciens sapeurs m'ont dit une autre chose. Les versions ne correspondent pas sur un point essentiel : qui a ordonne l'engagement sur ce flanc.",
+        "Mon pere ne faisait pas d'erreurs. Il connaissait le terrain, les protocoles. Si deux hommes sont morts ce jour-la, c'est parce qu'une decision a ete mal prise. Et quelqu'un a reecrit l'histoire pour se proteger.",
+        "Ces cinq annees de recherches, c'est tout ce que j'ai pu faire pour lui. Je ne pouvais pas rester sans rien faire. Je voulais que la verite soit dite. Pas pour moi. Pour lui. Et pour l'autre famille.",
+        "Mon dossier repose sur des temoignages, des cartes de terrain, des releves meteorologiques officiels et les versions des rapports que j'ai pu obtenir. Ca ne prouve pas juridiquement. Mais ca montre clairement les incoherences."
+      ],
+      pressure_replies:[
+        "Je n'ai pas tue pour mon pere. Je cherchais la justice par la voie legale. Mon dossier, pas mes mains.",
+        "Cinq ans de patience. Cinq ans de recherches dans les regles. Je n'etais pas venu ici pour agir. J'etais venu pour transmettre.",
+        "Si j'avais voulu la vengeance plutot que la verite, j'aurais agi bien avant ce seminaire."
+      ]
+    },
+    { id:"alibi", words:["chambre","dormais","lit","soiree","22h","minuit","alibi","nuit","etiez","ou"],
+      replies:[
+        "Je n'ai pas dormi cette nuit-la. J'ai essaye. Mais je savais que le lendemain matin, Renard allait voir Lacombe a 7h30. Et je voulais qu'il ait mon dossier avant cette reunion.",
+        "Je suis sorti de ma chambre vers minuit trente. J'avais pris la decision de deposer mon dossier cette nuit. Je ne pouvais pas attendre le matin.",
+        "J'avais mon dossier sous le bras. Je savais qu'un stagiaire qui se promene au 3e etage a 1h du matin, ca pouvait paraitre suspect. Mais je prenais le risque. Ca n'avait pas d'importance comparé a ce que j'avais a remettre."
+      ]
+    },
+    { id:"lacombe", words:["lacombe","commandant","commandait","ordonne","decision","responsable","chef","groupement","veteran","lui"],
+      replies:[
+        "Lacombe commandait l'exercice du 14 novembre 2022. C'est lui qui a pris la decision d'engager les deux binomes sur le flanc nord. Le rapport officiel ne le dit pas clairement. La realite, si.",
+        "Trois pompiers presents ce jour-la me l'ont dit en off, separement. La decision venait de Lacombe. Pas d'une initiative spontanee des binomes. C'est lui.",
+        "Je n'avais pas assez de preuves pour l'accuser officiellement. C'est pour ca que je voulais que Renard, qui lui avait retrouve les archives originales, confronte Lacombe avec des elements solides.",
+        "Je l'ai observe depuis mon arrivee il y a trois mois. Il est tres controle. Tres calme. Toujours. Ce genre de calme qui ne ressemble pas a de la serenite mais a une discipline de fer.",
+        "Si Lacombe a fait ce que je pense, il n'a pas agi impulsivement. Il a planifie. Cette nuit, il a agi avant que Renard ne puisse parler. Et il a continue a etre calme."
+      ]
+    },
+    { id:"dossier", words:["dossier","recherches","document","archive","preuves","temoignage","preuve","travail","enquete","constitue","rapport"],
+      replies:[
+        "Cinq ans de travail. Des temoignages de pompiers qui etaient la ce jour-la. Des releves meteo officiels. Des cartes de terrain. Et les deux versions des rapports que j'ai pu mettre cote a cote.",
+        "Ce dossier ne prouve rien juridiquement. Je le sais. Les temoignages informels ne sont pas suffisants devant un tribunal. Mais ils montrent clairement que le rapport officiel presente une version amenagee des faits.",
+        "Je voulais remettre ce dossier a Renard pour qu'il le combine avec les archives originales qu'il avait retrouvees. Les deux ensemble, ca aurait peut-etre suffi pour ouvrir une vraie enquete.",
+        "Pendant cinq ans j'ai cherche les bonnes personnes a qui parler. Les anciens sapeurs qui voulaient bien temoigner. Les techniciens qui connaissaient les protocoles. J'ai tout note. J'ai tout conserve.",
+        "Ce dossier est la seule chose qui me restait de mon pere. En dehors des photos et des souvenirs. Cette verite, je devais la trouver pour lui."
+      ]
+    },
+    { id:"renard", words:["renard","colonel","thomas","aide","contacte","lien","connu","connaitre"],
+      replies:[
+        "Renard avait retrouve les archives originales de son cote, independamment de moi. Quand j'ai appris qu'il allait faire des revelations le lendemain matin, j'ai compris que le moment etait venu.",
+        "Je ne lui avais jamais parle directement de mon pere. Pas encore. Je voulais que mon dossier parle pour lui. J'esperais qu'il ferait le lien lui-meme avec ce qu'il avait trouve.",
+        "Si Renard avait pu parler ce matin-la... tout aurait peut-etre change. La verite sur 2022 aurait ete dite. Les familles auraient su. Mon pere aurait ete rehabilite."
+      ]
+    },
+    { id:"meurtre", words:["meurtre","tue","tuer","capable","auteur","accuse","soupcon","coupable","vous","motif"],
+      replies:[
+        "J'aurais voulu. Je mens si je dis que l'idee ne m'a jamais traverse l'esprit. Cinq ans de douleur, c'est ca. Mais je ne suis pas cet homme-la. Mon pere m'avait appris que la justice, ca ne ressemblait pas a ca.",
+        "Si j'avais voulu agir de cette facon, j'aurais pu le faire bien avant ce seminaire. Lacombe n'etait pas introuvable. J'ai choisi une autre voie. Cinq ans de recherches. La verite plutot que la vengeance.",
+        "J'etais venu ici pour transmettre un dossier, pas pour tuer. Si j'avais voulu tuer, je n'aurais pas declenche l'alarme en trouvant le corps. J'aurais fui.",
+        "La seule chose que je voulais, c'est que mon pere et l'autre victime soient reconnus pour ce qu'ils etaient : des hommes qui ont paye de leur vie une decision de commandement imprudente. Pas des accidents.",
+        "Je comprends que ca ressemble a un mobile. C'en est un, objectivement. Mais un mobile ne suffit pas. Je n'avais pas les moyens, les connaissances et le sang-froid pour faire ce qui a ete fait."
+      ],
+      pressure_replies:[
+        "Je ne l'ai pas tue. Je vous le dis et ca ne changera pas.",
+        "Cinq ans de patience ne se terminent pas par un empoisonnement. Ca ne correspond pas a qui je suis.",
+        "Cherchez qui avait les connaissances techniques pour utiliser du chlorure de potassium comme ca. Pas un stagiaire de trois mois."
+      ]
+    },
+    { id:"emotionnel", words:["douleur","souffrez","souffrance","difficile","dur","eprouve","affecte","sentiment","ressenti","vecu"],
+      replies:[
+        "C'est la nuit la plus etrange de ma vie. Trouver un corps. Realiser que la personne qui pouvait m'aider a faire eclater la verite ne peut plus rien faire. Et etre suspect en plus de tout ca.",
+        "J'ai pleure cette nuit. Pas devant les autres. Mais seul dans le couloir apres qu'on m'ait deplace. Mon pere. Renard. Tout ca en meme temps.",
+        "Je suis arrive ici il y a trois mois avec un plan. Remplacer mon pere, d'une certaine facon. Faire partie du corps. Et dire la verite quand le moment serait venu. Ce n'est pas du tout ce qui s'est passe."
+      ]
+    },
+    { id:"pression", words:["avouez","mentez","impossible","prouvez","cachez","insiste","verite","dites"],
+      replies:[
+        "Je vous dis la verite. Mon dossier existe. Ma presence au 3e etage s'explique. Je n'ai pas tue Renard.",
+        "Je n'ai rien a avouer sauf que j'aurais voulu que ce soit termine autrement. Pour mon pere. Et pour Renard.",
+        "Si vous avez une preuve que j'etais l'auteur de ca, montrez-la. Je ne me defendrai pas contre du vide."
+      ]
+    }
+  ],
+  generic:["Je ne vois pas le rapport avec les faits de cette nuit.","Ma reponse ne changera pas sur ce point.","Posez-moi des questions sur les faits."],
+  offTopic:["Cette question n'est pas liee a l'enquete.","Je ne vois pas le rapport.","Demandez-moi quelque chose sur cette nuit."]
+}
+
+}; // fin ENG
+
+// ================================================================
+// MOTEUR DE REPONSE PRINCIPAL
+// ================================================================
+
+
+// ================================================================
+// MOTEUR INTERROGATOIRE V4 — SYSTEME 3 NIVEAUX
+//
+// NIVEAU 1 : Correspondance directe (mots-cles dans la question)
+// NIVEAU 2 : Relance contextuelle (mots du dernier message suspect)
+// NIVEAU 3 : Reponse libre riche — JAMAIS de blocage
+//
+// Le suspect repond toujours avec du contenu pertinent.
+// "Hors sujet" et "generique" supprimés — chaque suspect a une
+// reserve de 15 reponses libres ancrées dans le scenario.
+// ================================================================
+
+// Mots de pression / accusation
+var PRESSURE_WORDS = ["mentez","menteur","menteuse","avouez","avoue","impossible",
+  "prouvez","prouve","faux","fausse","cachez","cacher","dissimule","dissimulez",
+  "vraiment","verite","dites vrai","insiste","contredisez","contradiction",
+  "etrange","bizarre","suspect","accuse","accusez","impossible","absurde"];
+
+function hasPressure(q) {
+  for (var i=0;i<PRESSURE_WORDS.length;i++) { if (hw(q,PRESSURE_WORDS[i])) return true; }
+  return false;
+}
+
+// Rotation et pression state
+var ROT = {};
+var PRES = {};
+
+function pick(sid, key, arr) {
+  var k = sid+"_"+key;
+  if (!ROT[k]) ROT[k] = 0;
+  var idx = ROT[k] % arr.length;
+  ROT[k]++;
+  return arr[idx];
+}
+function pressCount(sid, key) {
+  var k = sid+"_"+key;
+  PRES[k] = (PRES[k]||0)+1;
+  return PRES[k];
+}
+
+// Extraction de mots significatifs du dernier message suspect
+// pour détecter les relances contextuelles
+var STOPWORDS = ["dans","avec","pour","vers","tout","tres","plus","mais","pas",
+  "vous","nous","moi","lui","elle","ils","elles","mon","son","des","les","une",
+  "que","qui","quoi","comment","pourquoi","quand","oui","non","fait","etait",
+  "avais","avait","suis","sont","etaient","avons","depuis","apres","avant",
+  "cette","cela","comme","bien","aussi","encore","entre","sans","sous","sur",
+  "tout","rien","aucun","jamais","toujours","quelque","certain","autre","meme",
+  "dont","donc","alors","ainsi","lors","lors","puis","enfin","etc"];
+
+function extractKeywords(text) {
+  if (!text) return [];
+  var normalized = norm(text);
+  var words = normalized.trim().split(" ");
+  var result = [];
+  for (var i = 0; i < words.length; i++) {
+    var w = words[i];
+    if (w.length >= 4 && STOPWORDS.indexOf(w) < 0) {
+      result.push(w);
+    }
+  }
+  return result;
+}
+
+// Détecter si la question est une relance sur le dernier message
+function findFollowUpTopic(eng, q, lastKeywords) {
+  if (!lastKeywords || lastKeywords.length === 0) return null;
+  var bestTopic = null, bestScore = 0;
+  for (var t = 0; t < eng.topics.length; t++) {
+    var topic = eng.topics[t];
+    // Scorer la question contre les mots du dernier message projetés sur ce topic
+    var topicScore = 0;
+    for (var k = 0; k < lastKeywords.length; k++) {
+      if (hw(q, lastKeywords[k])) topicScore++;
+      // Aussi vérifier si le keyword du dernier message appartient aux mots de ce topic
+      if (topic.words.indexOf(lastKeywords[k]) >= 0) topicScore += 0.5;
+    }
+    // Scorer aussi la question directement contre les mots du topic
+    var directScore = score(q, topic.words);
+    var total = topicScore + directScore;
+    if (total > bestScore) { bestScore = total; bestTopic = topic; }
+  }
+  if (bestScore >= 0.5) return bestTopic;
+  return null;
+}
+
+// ================================================================
+// RESERVES DE REPONSES LIBRES — 1 par suspect, 15+ entrees
+// Ancrees dans le scenario. Jamais de blocage.
+// ================================================================
+
+var FREEFORM = {
+
+"01": [
+  "Cette nuit a ete la plus longue de ma carriere. Je revois encore la scene quand l'alarme a retenti et que tout le monde est sorti dans les couloirs.",
+  "Renard avait dit quelque chose au diner qui n'est sorti de la tete de personne. 'Des revelations importantes pour demain matin.' C'est lui qui a mis la tension dans cette salle.",
+  "Quelqu'un dans ce batiment avait tout planifie. L'empoisonnement dans la thermos, ca ne s'improvise pas. Il fallait savoir quoi utiliser, comment se le procurer. Pas mon domaine.",
+  "Je ne sais pas ce que Renard avait retrouve exactement sur 2022. Mais visiblement, c'etait suffisamment serieux pour que quelqu'un decide d'agir dans la nuit.",
+  "Ce qui me frappe, c'est la fenetre entrouverte. Quelqu'un est entre, a fait ce qu'il avait a faire, et est reparti par le couloir de service. Quelqu'un qui connaissait le batiment.",
+  "Mon carnet, oui, c'est ce qui m'a fait sortir de ma chambre. Sans ca, je n'aurais eu aucune raison d'etre dans ce couloir cette nuit.",
+  "Lacombe etait calme au diner. Trop calme, avec le recul. Mais on n'interprete pas ca comme un signal sur le moment.",
+  "La thermos de Renard. Il avait l'habitude de travailler tard en buvant quelque chose de chaud. Quelqu'un qui le connaissait bien le savait.",
+  "L'agenda ouvert sur le bureau. 07h30, Lacombe, ne pas divulguer avant. Ce rendez-vous n'aurait jamais du etre ecrit aussi clairement si Renard pensait etre en danger.",
+  "Je ne designe pas quelqu'un sans preuves. Mais les indices que vous avez, si vous les assemblez correctement, ils menent vers quelqu'un de tres precis.",
+  "Vingt ans de service m'ont appris une chose : les crimes les mieux executes sont toujours commis par des personnes auxquelles personne ne pense en premier.",
+  "Cette nuit, plusieurs personnes avaient des secrets. Pas tous des secrets criminels. Mais des secrets qui les rendaient vulnerables, hesitants, silencieux.",
+  "Morvan avait l'air devastee ce matin. Pas de la meme facon que les autres. Elle portait quelque chose. Je l'ai remarque.",
+  "Si vous cherchez qui avait les connaissances et l'acces necessaires pour obtenir du chlorure de potassium dans ce batiment, la reponse se trouve dans les registres NRBC.",
+  "Je veux que la verite eclate. Pas seulement parce que je suis suspecte. Parce que Renard meritait mieux que ca."
+],
+
+"02": [
+  "Ce soir, j'ai realise que ma carriere etait probablement terminee de toute facon. Mais entre perdre son poste et perdre la vie, il y a une difference considerable.",
+  "Les logs informatiques tracent tout. C'est leur nature. Ils ne mentent pas, mais ils n'expliquent pas non plus les intentions. Une connexion ne dit pas pourquoi.",
+  "Renard etait rigoureux. S'il avait trouve quelque chose sur mon diplome, il l'aurait traite selon les procedures. Pas en me convoquant dans la nuit. Le matin. Officiellement.",
+  "Ce qui m'inquiete dans cette histoire, c'est que quelqu'un a eu acces a une substance toxique specifique. Ca demande des connaissances que je n'ai pas.",
+  "La salle informatique est la seule salle qui m'appartient vraiment ce soir. C'est mon territoire. Tout le reste du batiment m'est etranger.",
+  "J'aurais pu effacer des fichiers. J'avais les acces. Je ne l'ai pas fait. Ca aurait ete une erreur de plus. Je prefere assumer.",
+  "Le dossier RH de Renard contenait une note lacunaire sur moi. Pas encore conclusive. J'avais encore un peu de temps. Maintenant c'est different.",
+  "Quelqu'un a utilise du chlorure de potassium. C'est un produit qu'on trouve dans les labos de formation NRBC. Quelqu'un qui avait un acces legitime a cette zone.",
+  "Je connaissais Renard de loin. Pas d'hostilite directe entre nous. Juste cette verification qui pendait au-dessus de moi depuis trois semaines.",
+  "Ce qui me frappe, c'est le calme apparent de tout le monde au diner. La tension etait sous la surface. Renard l'a mise sur la table avec sa phrase des revelations.",
+  "L'empoisonnement dans une thermos. Quelqu'un qui connaissait les habitudes de Renard. Qui savait qu'il travaillait tard. Qui avait acces a la salle de commandement.",
+  "Je ne cherche pas a accuser quelqu'un. Mais regardez qui avait simultanement le motif, l'acces au labo NRBC, et les connaissances pour utiliser ce produit.",
+  "Ma carriere ici se termine de toute facon. Autant que la verite soit dite. Ca ne m'aidera pas mais ca aidera les familles.",
+  "La note dans mon dossier disait 'verification en cours'. Renard n'avait pas encore la confirmation de l'universite. Il aurait appris d'ici deux semaines.",
+  "Si j'avais voulu faire disparaitre quelque chose, j'aurais commence par mon propre dossier. Pas par tuer le responsable de la verification."
+],
+
+"03": [
+  "Ces enquetes de terrain ont toujours la meme structure. On cherche le mobile, le moyen, l'opportunite. Identifiez les trois et vous avez votre reponse.",
+  "Vingt-six ans de service. Vous construisez quelque chose pendant vingt-six ans et ensuite une nuit peut tout remettre en question. C'est absurde.",
+  "Je ne suis pas du genre a paniquer. Dans ma carriere, j'ai gere des situations bien plus complexes que cette interrogation.",
+  "La thermos de Renard. Il avait cette habitude de travailler seul le soir avec sa thermos. C'est quelque chose que ses proches collaborateurs connaissaient.",
+  "Les registres NRBC vous diront tout ce que vous avez besoin de savoir sur qui passait dans ce labo. Consultez-les avec attention.",
+  "Ce que je sais de Renard, c'est qu'il etait methodique. Si quelque chose lui semblait anormal, il en parlait d'abord directement a la personne concernee. Avant d'aller plus haut.",
+  "Le 14 novembre 2022. Une journee que personne dans ce groupement n'oubliera. Elle a laisse des traces dans beaucoup de memoires.",
+  "L'agenda de Renard etait ouvert sur le bureau. 07h30. C'est la premiere chose dont on parle. Mais ce qui m'interpelle, c'est la mention 'ne pas divulguer avant'.",
+  "Sintes peut vous confirmer qu'on etait ensemble jusqu'a minuit. C'est un fait. Ce qui s'est passe apres, chacun pour soi.",
+  "Je ne comprends pas pourquoi vous insistez sur moi. Les indices materiels devraient vous orienter clairement vers quelqu'un d'autre.",
+  "Un commandant de groupement passe dans les differents espaces du batiment. C'est dans mes attributions. Le labo, les salles de formation, les bureaux. C'est mon perimetre.",
+  "Thomas Renard avait decide de parler. Il avait ses raisons. Mais parler a 7h30 le matin, dans un cadre officiel, c'est tres different de la nuit qui l'a precede.",
+  "Cette fenetre entrouverte dans la salle de commandement. Quelqu'un qui connaissait le plan du batiment. Quelqu'un qui savait qu'il y avait une voie de sortie.",
+  "L'empreinte partielle sur le flacon. 78% de compatibilite. Dans une procedure judiciaire, ca ne suffit pas. Dans votre enquete ce soir, vous pouvez l'interpreter comme vous voulez.",
+  "Je maintiens ce que j'ai dit depuis le debut. Mon alibi avec Sintes est verifiable. Mon passage au labo etait de routine. Et je n'etais pas au 3e etage cette nuit."
+],
+
+"04": [
+  "Je n'arrive pas a dormir depuis. Je revois le SMS que j'ai envoye. 'Tu es en danger.' Deux mots de trop. Il aurait fallu appeler. Nommer quelqu'un. Agir.",
+  "Les archives originales de 2022. Thomas les avait retrouvees. Et quelqu'un d'autre savait qu'il les avait retrouvees. C'est ca le point de bascule.",
+  "J'ai signe ces rapports il y a trois ans. On me les a presentes comme une formalite. Une harmonisation de redaction. Je n'ai pas verifie. J'aurais du.",
+  "Le labo NRBC a 22h15. Je suis entree, j'ai regarde les registres d'acces, j'ai vu qu'il manquait du chlorure de potassium. Et j'ai compris que c'etait deja trop tard pour agir efficacement.",
+  "Thomas m'avait demande, il y a deux semaines, si je me souvenais de certains documents de 2022. J'avais dit que ma memoire etait floue. C'est faux. Je m'en souvenais parfaitement.",
+  "Quelqu'un dans ce batiment a planifie ca avec soin. Pas impulsivement. Avec precision. Le produit preleve des semaines avant. La thermos preparee. Le moment choisi.",
+  "Ce que je ne comprends pas, c'est comment quelqu'un peut etre aussi calme apres avoir fait ca. Continuer a se comporter normalement. A sourire. A parler du programme du lendemain.",
+  "Thomas avait un dispositif de securite. Son dossier crypte avec envoi automatique si personne ne l'ouvrait le matin. Il avait prevu d'etre empeche d'agir. Il savait le risque.",
+  "Ma signature sur ces documents me place en position difficile. Mais je suis decidee a tout dire maintenant. Ce n'est plus le moment de proteger qui que ce soit.",
+  "Le registre d'acces au labo est electronique. Il trace tout. Chaque badge. Chaque heure. Chaque duree. C'est la que vous trouverez l'anomalie decisive.",
+  "J'aurais pu sauver Thomas si j'avais agi differemment cette nuit. C'est une pensee avec laquelle je vais devoir vivre. Mais maintenant je peux au moins dire la verite.",
+  "Les deux sapeurs de 2022. Michel Duval et Arnaud Tessier. Leurs familles meritent de savoir ce qui s'est vraiment passe. Et Thomas voulait que ca arrive.",
+  "La version officielle du rapport differe de la version originale sur trois points precis. La decision d'engagement. Les conditions meteo. Le nom de l'officier responsable.",
+  "Cherchez l'acces NRBC hors calendrier dans les semaines precedentes. Comparez avec les formations officielles programmees. L'anomalie est la, clairement visible.",
+  "Je n'aurais pas du me taire pendant trois ans. Mais j'avais peur. Et la peur, ca coutait peut-etre la vie de Thomas cette nuit."
+],
+
+"05": [
+  "Cette nuit va tout changer pour moi. Pas de la facon que j'avais imaginee quand je suis arrive a ce seminaire.",
+  "Lacombe etait calme ce soir. Peut-etre trop. Avec le recul, il y avait quelque chose de different dans sa facon d'etre. Mais je n'y avais pas prête attention.",
+  "On s'est quitte vers minuit. Il est parti d'un cote, moi de l'autre. Ce qu'il a fait entre ce moment et la decouverte du corps, je ne le sais pas.",
+  "L'audit de Renard, j'y pensais. Mais l'audit n'aurait pas pu etre pire qu'une enquete pour meurtre. Les priorites changent vite.",
+  "Je gere la logistique de ce groupement depuis huit ans. Je connais tous les fournisseurs, tous les contrats. Certains ne supportent pas l'examen, c'est vrai. Mais ca se regelait.",
+  "Quelqu'un avait acces au labo NRBC. Quelqu'un avec les connaissances pour utiliser un produit comme le chlorure de potassium. Ce n'est pas ma competence.",
+  "La personne avec qui j'etais cette nuit peut confirmer mon emploi du temps apres minuit. C'est ma seule preuve. Et je prefere ne pas la compromettre inutilement.",
+  "Ce qui me trouble, c'est la methodologie. L'empoisonnement dans la thermos. Il fallait savoir que Renard avait cette habitude de boire chaud en travaillant tard.",
+  "Renard et moi, on avait eu des conversations sur l'audit. Il etait direct, pas mechant. Il voulait comprendre, pas punir. Ca m'avait rassure.",
+  "Le bar ce soir etait presque desert apres 23h. Lacombe et moi etions les derniers. Il m'a parle du programme du lendemain normalement. Rien d'inhabituel.",
+  "Si j'avais quelque chose a voir avec tout ca, je n'aurais pas passe la soiree en public avec quelqu'un. Et je n'aurais pas pris la direction qu'a filmee la camera.",
+  "Ces marches publics, ca finit toujours par se regler. Une explication, une regularisation, un depart negotiate. Pas un meurtre.",
+  "Je pense a ceux qui vont devoir informer les familles des deux hommes de 2022. Si ce que je comprends est juste, leur mort va enfin avoir une explication officielle.",
+  "La camera dans ce couloir. Je savais qu'elle existait. Si j'avais quelque chose a cacher sur ma destination, j'aurais pris un autre chemin.",
+  "Lacombe et moi travaillons ensemble depuis dix ans. Il y a des choses qu'on ne sait pas des gens meme apres dix ans."
+],
+
+"06": [
+  "Huit ans avec Thomas. Huit ans a voir tout passer par mon bureau. Les rapports, les decisions, les dossiers sensibles. Je savais beaucoup de choses que je n'aurais peut-etre pas dû savoir.",
+  "Cette cle USB, c'est deux ans de prudence silencieuse. Deux ans ou je savais et ou je me disais que ca se reglerait sans moi. Ca ne s'est pas regle.",
+  "J'ai tape les deux versions des rapports de 2022. La premiere juste apres l'accident. La seconde quelques semaines plus tard, presentee comme une 'mise a jour'. Les differences m'ont frappe.",
+  "Thomas savait que je savais quelque chose. On ne l'avait jamais dit explicitement. Mais il y avait entre nous une chose non dite depuis plusieurs mois.",
+  "Si cette cle USB se retrouve entre les mains de l'IGSC, ca change tout. Ca donne une version des faits qui contredit completement le rapport officiel de 2022.",
+  "La note que j'ai laissee sur la cle. 'Si quelque chose m'arrive, transmettre a l'IGSC.' Je l'ai ecrite il y a six mois. Parce que j'avais peur que quelqu'un sache que je savais.",
+  "Je ne savais pas que Thomas avait retrouve les archives originales de son cote. Si je l'avais su, j'aurais peut-etre agi differemment. Plus vite.",
+  "Le chlorure de potassium dans la thermos. Un produit NRBC. Quelqu'un qui avait acces au labo et les connaissances pour l'utiliser de cette facon.",
+  "Thomas avait prepare un filet de securite. Son dossier crypte avec envoi automatique le matin. Il avait prevu d'etre empeche. C'est ca qui me stupefie.",
+  "J'aurais pu lui remettre cette cle des mois plus tot. Je ne l'ai pas fait parce que j'avais peur de ce que ca impliquerait pour moi. Ma signature etait la elle aussi.",
+  "Quand je compare les deux versions des rapports, ligne par ligne, les differences portent exactement sur ce qui aurait engage la responsabilite personnelle d'un officier.",
+  "Les familles de Michel Duval et Arnaud Tessier ont eu droit a une version officielle de leur mort. Pas a la verite. Cette cle USB change ca.",
+  "Thomas meritait mieux que ma prudence silencieuse. Il voulait faire ce qui etait juste. Et moi j'attendais.",
+  "Le labo NRBC. Les registres d'acces electroniques. C'est la que vous trouverez la preuve que quelqu'un s'est procure le produit. Tout est trace.",
+  "Ce matin, tout va sortir. Le dossier de Thomas. Ce que je sais. Ce que Morvan sait. C'etait condamne a sortir. La seule question c'etait quand."
+],
+
+"07": [
+  "Mon pere avait 47 ans. C'etait quelqu'un de precis, de methodique. Il ne prenait pas de risques inutiles. Si quelque chose a mal tourne ce jour-la, ce n'etait pas a cause de lui.",
+  "Cinq ans a chercher des temoins. Des anciens pompiers qui accepteraient de parler. Trois m'ont dit la meme chose en off. La decision venait d'en haut. Pas des binomes.",
+  "Je suis arrive dans ce corps pour deux raisons. Servir. Et comprendre ce qui s'etait passe le 14 novembre 2022. Ces deux raisons coexistaient sans probleme. Jusqu'a cette nuit.",
+  "Le dossier que j'avais sous le bras. Cinq ans de travail. Des temoignages. Des releves meteo. Des cartes de terrain. Tout ce qui montrait que le rapport officiel ne correspondait pas a la realite.",
+  "Quand j'ai vu que Renard avait programme un rendez-vous a 7h30 avec Lacombe le lendemain, j'ai compris que le moment etait venu. Renard avait trouve les preuves que je n'avais pas.",
+  "Je ne voulais pas de vengeance. Je voulais que les familles sachent. Que mon pere soit rehabilite. Que la decision qui a coute la vie a deux hommes soit attribuee a qui l'avait prise.",
+  "En trouvant le corps de Renard, j'ai compris deux choses. Que j'avais failli de peu. Et que quelqu'un d'autre savait ce que Renard avait trouve.",
+  "Si j'avais voulu tuer quelqu'un, j'aurais vise Lacombe. Pas Renard. Renard etait mon allie potentiel. La seule personne qui pouvait faire avancer les choses officiellement.",
+  "L'alarme. Je l'ai declenchee immediatement. Je n'aurais pas fait ca si j'avais quelque chose a cacher. J'aurais fui.",
+  "Le chlorure de potassium dans une thermos. Ca, ca ne vient pas de la colere ou de la douleur. Ca vient d'un calcul froid. Ce n'est pas moi.",
+  "Mon mobile est evident, je le sais. La douleur d'un fils. Le besoin de justice. Mais la methode de ce meurtre ne correspond pas a ca. Ca correspond a quelqu'un de tres controle.",
+  "Lacombe commandait l'exercice ce jour-la. C'est le seul point sur lequel tous mes temoins s'accordent. Et c'est le seul point qui differe entre les deux versions du rapport.",
+  "Je vais continuer a porter mon dossier. Maintenant il y a d'autres preuves autour de moi. Et peut-etre que cette fois, quelqu'un va vraiment ouvrir une enquete.",
+  "Ce batiment, ce seminaire, ce n'etait pas un hasard pour moi. J'avais choisi ce moment. J'avais attendu trois mois pour etre ici au bon moment.",
+  "Mon pere s'appelait Michel. Il aimait la montagne. Il faisait ca depuis quinze ans. Il connaissait les risques mieux que personne. Quelqu'un lui en a impose un qu'il n'avait pas vu venir."
+]
+
+};
+
+// ================================================================
+// GETREPLY V4 — MOTEUR 3 NIVEAUX
+// ================================================================
+
+function getReply(suspId, question, lastBotMsg) {
+  var eng = ENG[suspId];
+  if (!eng) return "Je n'ai rien a dire.";
+
+  var q = norm(question);
+  var isPressure = hasPressure(q);
+
+  // ---- NIVEAU 1 : Correspondance directe sur la question ----
+  var best = null, bestScore = 0;
+  for (var t = 0; t < eng.topics.length; t++) {
+    var topic = eng.topics[t];
+    var s = score(q, topic.words);
+    if (s > bestScore) { bestScore = s; best = topic; }
+  }
+
+  if (best && bestScore > 0) {
+    var cnt = pressCount(suspId, best.id);
+    if ((cnt >= 3 && isPressure) || cnt >= 5) {
+      if (best.pressure_replies && best.pressure_replies.length > 0) {
+        return pick(suspId, best.id+"_p", best.pressure_replies);
+      }
+    }
+    return pick(suspId, best.id, best.replies);
+  }
+
+  // ---- NIVEAU 2 : Detection de relance contextuelle ----
+  // Extraire les mots cles du dernier message du suspect
+  if (lastBotMsg) {
+    var lastKws = extractKeywords(lastBotMsg);
+    // Verifier si la question contient des mots du dernier message
+    var followupScore = 0;
+    var followupTopic = null;
+    for (var t2 = 0; t2 < eng.topics.length; t2++) {
+      var tp = eng.topics[t2];
+      var ts = 0;
+      // Mots de la question qui apparaissent dans le dernier message
+      for (var k = 0; k < lastKws.length; k++) {
+        if (hw(q, lastKws[k])) ts++;
+      }
+      // Mots de la question dans les mots du topic
+      ts += score(q, tp.words);
+      if (ts > followupScore) { followupScore = ts; followupTopic = tp; }
+    }
+
+    if (followupTopic && followupScore > 0) {
+      // C'est une relance sur le dernier topic aborde
+      // Utiliser une reponse differente du meme topic
+      var replies = followupTopic.replies;
+      if (followupTopic.pressure_replies && isPressure) {
+        replies = followupTopic.pressure_replies.concat(replies);
+      }
+      return pick(suspId, followupTopic.id+"_fu", replies);
+    }
+
+    // Meme sans topic identifie : si la question contient des mots du dernier message
+    // c'est une relance generale -> repondre avec freeform mais ancre
+    if (lastKws.length > 0) {
+      var hasOverlap = false;
+      for (var lk = 0; lk < lastKws.length; lk++) {
+        if (hw(q, lastKws[lk])) { hasOverlap = true; break; }
+      }
+      if (hasOverlap) {
+        return pick(suspId, "fu_free", FREEFORM[suspId]);
+      }
+    }
+  }
+
+  // ---- NIVEAU 3 : Reponse libre — jamais de blocage ----
+  // Chaque suspect repond toujours avec du contenu scenario
+  return pick(suspId, "free", FREEFORM[suspId]);
+}
+
+var SUSPECTS_LIST = Object.keys(ENG).map(function(k){var s=ENG[k];s.id=k;return s;});
+
+var SCENES = {
+  A:{title:"Salle de Commandement",sub:"Lieu du deces — 3e etage",
+     desc:"Corps retrouve a 01h17. Ecrans allumes. Salle verrouillee. Fenetre entrouverte malgre le froid.",
+     clues:[{id:"A1",obj:"Thermos Renard",desc:"Residu trouble au fond. Le verre d'eau est intact — seule la thermos a servi."},
+            {id:"A2",obj:"Telephone deverrouille",desc:"Dernier SMS 23h31 de 'I.M.' : 'Thomas, tu es en danger.'"},
+            {id:"A3",obj:"Agenda ouvert",desc:"07h30 — R.LACOMBE — 'ne pas divulguer avant'"},
+            {id:"A4",obj:"Verre d'eau intact",desc:"Non consomme. Seule la thermos a servi."},
+            {id:"A5",obj:"Fenetre entrouverte",desc:"Cote couloir de service. Accessible de l'exterieur."}]},
+  B:{title:"Bureau Prive du Colonel",sub:"2e etage — couloir est",
+     desc:"Dossier cartonne ouvert. Post-it manuscrit. Ordinateur en veille. Stylo tombe au sol.",
+     clues:[{id:"B1",obj:"Dossier cartonne",desc:"Archives 14/11/2022 — version annotee differente du rapport officiel."},
+            {id:"B2",obj:"Post-it manuscrit",desc:"Ecriture Renard : 'Voir L. avant 8h — URGENT'"},
+            {id:"B3",obj:"Email brouillon",desc:"Non envoye. Destinataire : DSCGC Paris. Corps vide."},
+            {id:"B4",obj:"Emplacement vide",desc:"Etiquette 'NRBC-2022' — classeur disparu."},
+            {id:"B5",obj:"Stylo rouge au sol",desc:"Renard a ete interrompu en plein travail."}]},
+  C:{title:"Laboratoire NRBC",sub:"Sous-sol — badge obligatoire",
+     desc:"Acces restreint. Registre electronique consultable. Camera hors service depuis 19h.",
+     clues:[{id:"C1",obj:"Flacon chlorure K+",desc:"15 ml manquants. Empreinte partielle sur le col."},
+            {id:"C2",obj:"Registre acces",desc:"Acces hors calendrier J-21 (11 min). Acces ce soir a 22h15."},
+            {id:"C3",obj:"Gant de nitrile",desc:"Taille L dans la poubelle. Aucune intervention consignee."},
+            {id:"C4",obj:"Fiche formation NRBC",desc:"Module cardiotoxiques. Liste des stagiaires avec dates."},
+            {id:"C5",obj:"Camera HS",desc:"'Panne technique' depuis 19h00. Aucun technicien mandate."}]}
+};
+
+var ENVELOPES = [
+  {id:"A",color:"#B71C1C",title:"Rapport toxicologique",
+   content:"ANALYSE DE LA THERMOS\n\nChlorure de potassium : 8,4 mmol/L (lethal > 7)\nAdministration orale, delai 45-90 min\nIdentique aux solutions NRBC niveau 3\n\n=> EMPOISONNEMENT CONFIRME"},
+  {id:"B",color:"#E67E22",title:"Registre acces NRBC",
+   content:"ACCES LABORATOIRE — 21 derniers jours\n\n1. MORVAN — J-7 — Formation programmee (45 min)\n2. LACOMBE — J-21 — Hors calendrier (11 min) * ANOMALIE\n3. MORVAN — Cette nuit 22h15 — Non planifie (4 min)"},
+  {id:"C",color:"#1565C0",title:"Email corbeille Renard",
+   content:"De : renard@sdis69.fr\nA : lacombe@sdis69.fr\nDate : Veille, 21h07\n\n'Remi, j'ai retrouve les archives originales du 14/11.\nElles ne correspondent pas aux rapports officiels.\nRendez-vous demain 07h30. — Thomas'"},
+  {id:"D",color:"#2E7D32",title:"Temoignage gardien de nuit",
+   content:"'A 01h05, j'ai vu Lacombe au 3e etage direction salle de commandement. Il m'a dit chercher un document. Je ne l'ai pas vu ressortir.'\n\n=> Place Lacombe sur les lieux 12 min avant la decouverte."},
+  {id:"E",color:"#6A1B9A",title:"Empreinte sur flacon NRBC",
+   content:"DACTYLOSCOPIE\n\nCompatibilite avec LACOMBE : 78% (pouce + index)\nTaille gant retrouve : L\nFiche medicale LACOMBE : taille L\n\n=> Coherent avec une presence de Lacombe au labo."},
+  {id:"F",color:"#00695C",title:"Dossier Ferreira — diplomes",
+   content:"NOTE RH CONFIDENTIELLE\n'Master de FERREIRA non trouve dans la base universitaire.'\n\n=> Ferreira a consulte cette note a 00h47.\n=> Fausse piste confirmee."},
+  {id:"G",color:"#AD1457",title:"Cle USB Roussel decryptee",
+   content:"OMEGA-2022\n\nRapport officiel vs version originale :\n- Commandement modifie\n- Conditions meteo alterees\n- Binomes engages different\n\nNote Roussel : 'Si quelque chose m'arrive -> IGSC'\n=> Roussel n'est pas complice."},
+  {id:"H",color:"#4E342E",title:"Dossier manuscrit Duval",
+   content:"ENQUETE PERSONNELLE — MICHEL DUVAL — 5 ans\n\n- Commandant : LACOMBE\n- Divergence meteo reel vs officiel\n- 2 binomes sans dégagement\n- Sources : 3 temoins informels\n\n=> Duval n'avait pas de preuves solides. Fausse piste."},
+  {id:"I",color:"#263238",title:"Agenda numerique Renard",
+   content:"07h30 — LACOMBE — 'ne pas divulguer avant'\n\nNOTE PERSONNELLE 23h44 :\n'Morvan m'a prevenu. Lacombe sait.\nReunion maintenue. Dossier crypte.\nS'il n'est pas ouvert a 07h25, il s'envoie a Paris.'"}
+];
+
+var TL=[
+  {t:"19h00",tx:"Arrivee des participants. Cocktail.",k:false},
+  {t:"20h30",tx:"Diner. Renard : 'revelations importantes pour demain matin'.",k:false},
+  {t:"21h07",tx:"Renard envoie email confidentiel a Lacombe. (Env. C)",k:true},
+  {t:"22h00",tx:"Fin du diner. Dispersion.",k:false},
+  {t:"22h15",tx:"Acces NRBC par MORVAN non planifie. (Env. B)",k:true},
+  {t:"23h31",tx:"SMS de I.M. a Renard : 'tu es en danger'. (Env. I)",k:true},
+  {t:"23h44",tx:"Renard active une securite automatique. (Env. I)",k:true},
+  {t:"~00h08",tx:"Lacombe quitte le bar. Alibi termine.",k:true},
+  {t:"01h05",tx:"Gardien voit Lacombe au 3e etage. (Env. D)",k:true},
+  {t:"01h17",tx:"Duval decouvre le corps. Alarme.",k:false}
+];
+
+// ================================================================
+// ██████╗ ██████╗ ███████╗   FIREBASE SYNC
+// ================================================================
+
+// ── Config Firebase — L'affaire du 14 novembre ──
+var FIREBASE_CONFIG = {
+  apiKey:            "AIzaSyC5KtKmQ1tIfFv65KyBZ4r0WyuoXufth0k",
+  authDomain:        "l-affaire-du-14-novembre.firebaseapp.com",
+  databaseURL:       "https://l-affaire-du-14-novembre-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:         "l-affaire-du-14-novembre",
+  storageBucket:     "l-affaire-du-14-novembre.firebasestorage.app",
+  messagingSenderId: "387489510625",
+  appId:             "1:387489510625:web:d1ef509263cb0acc3533a0"
+};
+
+var FB = null;        // Firebase Database instance
+var ROOM_CODE = null; // Code de salle actif
+var FB_SYNC_TIMER = null; // Debounce sync
+
+function fbInit(config) {
+  try {
+    var appName = "team-app-" + Date.now();
+    var app = firebase.initializeApp(config, appName);
+    FB = firebase.database(app);
+    setConn(true);
+    return true;
+  } catch(e) {
+    console.error("fbInit error", e);
+    return false;
+  }
+}
+
+function fbPath(subpath) {
+  return "rooms/" + ROOM_CODE + "/" + subpath;
+}
+
+function fbSet(subpath, data) {
+  if (!FB || !ROOM_CODE) return;
+  try {
+    FB.ref(fbPath(subpath)).set(data);
+  } catch(e) { console.warn("fbSet error", e); }
+}
+
+function fbSyncTeam() {
+  if (!FB || !ROOM_CODE || !S.team) return;
+  var teamKey = S.team.replace(/[.#$\[\]]/g, "_");
+  var payload = {
+    team: S.team,
+    interrogated: countTrue(S.interrogated),
+    sceneVisited: countTrue(S.sceneVisited),
+    openedEnv: S.openedEnv || [],
+    verdictSubmitted: S.verdictSubmitted || false,
+    selectedCulprit: S.selectedCulprit || "",
+    suspicion: S.suspicion || {},
+    lastSync: Date.now()
+  };
+  fbSet("teams/" + teamKey, payload);
+}
+
+function countTrue(obj) {
+  var n = 0;
+  if (!obj) return 0;
+  Object.keys(obj).forEach(function(k) { if (obj[k]) n++; });
+  return n;
+}
+
+function fbListenPhase() {
+  if (!FB || !ROOM_CODE) return;
+  FB.ref(fbPath("config/phase")).on('value', function(snap) {
+    var ph = snap.val();
+    var banner = document.getElementById("phase-banner");
+    if (!banner) return;
+    var names = ["", "Phase 1 — Interrogatoires", "Phase 2 — Scènes et Enveloppes",
+                 "Phase 3 — Délibération et Verdict", "Phase 4 — Révélation Collective"];
+    if (ph && ph > 0 && names[ph]) {
+      banner.textContent = "🎯  " + names[ph].toUpperCase() + "  — Consigne MJ active";
+      banner.style.display = "block";
+    } else {
+      banner.style.display = "none";
+    }
+  });
+}
+
+function setConn(ok) {
+  var dot = document.getElementById("conn-dot");
+  var lbl = document.getElementById("conn-lbl");
+  if (dot) dot.style.background = ok ? "var(--green)" : "var(--t3)";
+  if (lbl) lbl.textContent = ok ? (ROOM_CODE || "OK") : "--";
+}
+
+// ================================================================
+// STATE ET STOCKAGE
+// ================================================================
+var KEY = "am-v4-fb";
+var S = {team:"",interrogated:{},intState:{},intNotes:{},suspicion:{},
+         sceneVisited:{A:false,B:false,C:false},openedEnv:[],
+         verdictSubmitted:false,selectedCulprit:"",currentScene:"A",currentIntId:null};
+
+function ls(){try{var d=localStorage.getItem(KEY);if(d)S=Object.assign(S,JSON.parse(d));}catch(e){}}
+function ss(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+  // Debounce sync Firebase (200ms)
+  if (FB_SYNC_TIMER) clearTimeout(FB_SYNC_TIMER);
+  FB_SYNC_TIMER = setTimeout(fbSyncTeam, 200);
+}
+function sn(id){try{var el=document.getElementById(id);if(el)localStorage.setItem("amn-"+id,el.value);}catch(e){}}
+function ln(id){try{return localStorage.getItem("amn-"+id)||"";}catch(e){return "";}}
+
+// REJOINDRE UNE SALLE
+function joinRoom() {
+  var rc = (document.getElementById("join-room").value||"").trim().toUpperCase().replace(/\s+/g,"");
+  var tn = (document.getElementById("join-team").value||"").trim().toUpperCase();
+  var err = document.getElementById("join-err");
+  if (!rc) { err.textContent = "Code de salle requis."; return; }
+  if (!tn) { err.textContent = "Nom d'équipe requis."; return; }
+  if (rc.length < 4) { err.textContent = "Code trop court (min 4 caractères)."; return; }
+
+  err.textContent = "";
+  ROOM_CODE = rc;
+  S.team = tn;
+
+  // Init Firebase et vérifier que la salle existe
+  if (!fbInit(FIREBASE_CONFIG)) {
+    err.textContent = "Firebase non chargé — réessayez dans 2 secondes.";
+    ROOM_CODE = null;
+    return;
+  }
+
+  // Vérifier que la salle existe dans Firebase
+  FB.ref("rooms/" + ROOM_CODE + "/config").get().then(function(snap) {
+    if (!snap.exists()) {
+      err.textContent = "Salle introuvable. Vérifiez le code avec votre MJ.";
+      ROOM_CODE = null;
+      FB = null;
+      setConn(false);
+      return;
+    }
+    // Salle valide
+    localStorage.setItem("am-room", ROOM_CODE);
+    localStorage.setItem("am-team", tn);
+    ss();
+    document.getElementById("join-overlay").style.display = "none";
+    document.getElementById("team-pill").textContent = tn;
+    fbListenPhase();
+    fbSyncTeam();
+  }).catch(function(e) {
+    err.textContent = "Erreur connexion Firebase. Vérifiez la config.";
+    console.error(e);
+  });
+}
+
+// TIMER GLOBAL
+var gTimer=null,gSecs=0;
+function toggleTimer(){
+  if(gTimer){clearInterval(gTimer);gTimer=null;}
+  else{gTimer=setInterval(function(){gSecs++;var m=pad(Math.floor(gSecs/60)),s=pad(gSecs%60);document.getElementById("timer-val").textContent=m+":"+s;},1000);}
+}
+function pad(n){return String(n).padStart(2,"0");}
+function fmt(s){return pad(Math.floor(s/60))+":"+pad(s%60);}
+
+// NAVIGATION
+var TABS=["home","suspects","int","scenes","env","tl","verdict"];
+function goTab(id){
+  TABS.forEach(function(t){
+    var s=document.getElementById("sec-"+t),n=document.getElementById("ntab-"+t);
+    if(s)s.classList.remove("on");if(n)n.classList.remove("on");
+  });
+  var sec=document.getElementById("sec-"+id),nav=document.getElementById("ntab-"+id);
+  if(sec)sec.classList.add("on");if(nav)nav.classList.add("on");
+  if(id==="scenes")renderScene(S.currentScene);
+  if(id==="env")renderEnvelopes();
+  if(id==="verdict")renderVerdict();
+  if(id==="home")updateProgress();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+// SUSPECTS
+function renderSuspects(){
+  var c=document.getElementById("suspects-list");c.innerHTML="";
+  SUSPECTS_LIST.forEach(function(s){
+    var isInt=!!S.interrogated[s.id];
+    var ist=S.intState[s.id]||{};
+    var left=getLeft(s.id),locked=isLocked(s.id);
+    var itsHtml=locked?'<span class="its its-done">Termine</span>':ist.started?'<span class="its its-run">'+fmt(left)+'</span>':'<span class="its its-idle">5:00 dispo</span>';
+    var div=document.createElement("div");div.className="scard";
+    var noteId="ns-"+s.id,lvl=S.suspicion[s.id]||0;
+    div.innerHTML=
+      '<div class="scard-hdr'+(isInt?" open":"")+'" onclick="toggleS(this)">' +
+      '<div class="snum">N'+s.id+'</div>' +
+      '<div class="sinfo"><div class="sname">'+s.emoji+' '+s.name+'</div><div class="smeta">'+s.age+' · '+s.role+'</div></div>' +
+      (isInt?'<span class="tag tgr" style="font-size:8px">Interroge</span>':'')+itsHtml+
+      '<span class="sarr">&#9658;</span></div>' +
+      '<div class="sbody'+(isInt?" open":"")+'">' +
+        '<p class="sdesc">'+s.desc+'</p>' +
+        '<div class="alibi">'+s.alibi+'</div>' +
+        '<div class="clue-hl"><div class="clue-lbl">Indice visible</div><div class="clue-txt">'+s.clue+'</div></div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:5px;margin:.4rem 0">'+s.tags.map(function(t){return '<span class="tag tgrey">'+t+'</span>';}).join("")+'</div>'+
+        '<div class="susp-row"><span class="susp-lbl">Suspicion</span>' +
+        '<div class="susp-track"><div class="susp-fill" id="sf-'+s.id+'" style="width:'+(lvl*10)+'%"></div>' +
+        '<input type="range" class="susp-range" min="0" max="10" value="'+lvl+'" step="1" oninput="updSusp(\''+s.id+'\',this.value)"></div>' +
+        '<span class="susp-val" id="sv-'+s.id+'">'+lvl+'/10</span></div>' +
+        '<div class="s-actions">' +
+        '<button class="btn btn-g" style="font-size:12px" onclick="openInt(\''+s.id+'\')">'+(locked?'Voir notes':'&#127908; Interroger')+'</button>' +
+        (!S.interrogated[s.id]?'<button class="btn btn-ghost" style="font-size:11px" onclick="markInt(\''+s.id+'\')">Marquer interroge</button>':'')+
+        '</div>' +
+        '<div class="nlabel">Notes rapides</div>' +
+        '<textarea id="'+noteId+'" rows="2" placeholder="Reactions, mensonges detectes..." oninput="sn(\''+noteId+'\')">'+ln(noteId)+'</textarea>' +
+      '</div>';
+    c.appendChild(div);
+  });
+}
+function toggleS(hdr){var b=hdr.nextElementSibling;b.classList.toggle("open");hdr.classList.toggle("open");}
+function updSusp(id,v){S.suspicion[id]=parseInt(v);var f=document.getElementById("sf-"+id),sv=document.getElementById("sv-"+id);if(f)f.style.width=(v*10)+"%";if(sv)sv.textContent=v+"/10";ss();}
+function markInt(id){S.interrogated[id]=true;ss();renderSuspects();updateProgress();}
+
+// TIMER INTERROGATOIRE
+function getLeft(id){var ist=S.intState[id]||{};if(!ist.started)return 300;return Math.max(0,300-Math.floor((Date.now()-ist.startTime)/1000));}
+function isLocked(id){return getLeft(id)<=0&&!!(S.intState[id]||{}).started;}
+
+var intClock=null;
+function openInt(id){
+  S.currentIntId=id;var s=ENG[id];goTab("int");
+  var left=getLeft(id);
+  document.getElementById("int-hdr").innerHTML=
+    '<div class="int-avatar">'+s.emoji+'</div>' +
+    '<div class="int-info"><div class="int-name">'+s.name+'</div><div class="int-role">'+s.age+' · '+s.role+'</div></div>' +
+    '<div class="int-clock"><div class="int-time'+(left<60?" urgent":"")+'" id="int-clk">'+fmt(left)+'</div><div class="int-time-lbl">TEMPS RESTANT</div></div>';
+  renderChat(id);
+  var locked=isLocked(id);
+  document.getElementById("int-locked").style.display=locked?"block":"none";
+  document.getElementById("cia").style.display=locked?"none":"flex";
+  document.getElementById("n-int").value=S.intNotes[id]||"";
+  document.getElementById("int-note-lbl").textContent="Notes — "+s.name;
+  if(intClock)clearInterval(intClock);
+  if(!locked){intClock=setInterval(function(){
+    var l=getLeft(id);var ck=document.getElementById("int-clk");
+    if(ck){ck.textContent=fmt(l);ck.className="int-time"+(l<60?" urgent":"");}
+    if(l<=0){clearInterval(intClock);document.getElementById("int-locked").style.display="block";document.getElementById("cia").style.display="none";if(!S.interrogated[id]){S.interrogated[id]=true;ss();}}
+  },1000);}
+}
+function renderChat(id){
+  var box=document.getElementById("chat-msgs");var ist=S.intState[id]||{};var msgs=ist.messages||[];var s=ENG[id];
+  if(msgs.length===0){box.innerHTML='<div class="chat-empty">&#128172;<br>Tapez votre premiere question.<br>Le chrono de 5 min demarre a l\'envoi.</div>';return;}
+  box.innerHTML=msgs.map(function(m){
+    return '<div class="msg msg-'+(m.role==="user"?"user":"susp")+'"><div class="msg-role">'+(m.role==="user"?"Votre equipe":s.name)+'</div><div class="msg-bub">'+m.content+'</div></div>';
+  }).join("");
+  box.scrollTop=box.scrollHeight;
+}
+function handleKey(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendQ();}}
+function sendQ(){
+  var id=S.currentIntId;if(!id||isLocked(id))return;
+  var qa=document.getElementById("chat-q");var q=(qa.value||"").trim();if(!q)return;
+  qa.value="";
+  if(!S.intState[id])S.intState[id]={started:false,startTime:null,messages:[]};
+  var ist=S.intState[id];
+  if(!ist.started){ist.started=true;ist.startTime=Date.now();}
+  ist.messages.push({role:"user",content:q});ss();renderChat(id);
+  var btn=document.getElementById("send-btn");btn.disabled=true;
+  var box=document.getElementById("chat-msgs");
+  var tp=document.createElement("div");tp.className="msg msg-susp";
+  tp.innerHTML='<div class="msg-role">'+ENG[id].name+'</div><div class="msg-bub" style="font-style:italic;color:var(--t3)">...</div>';
+  box.appendChild(tp);box.scrollTop=box.scrollHeight;
+  setTimeout(function(){
+    var msgs=ist.messages||[];var lastBotMsg="";for(var _i=msgs.length-1;_i>=0;_i--){if(msgs[_i].role==="assistant"){lastBotMsg=msgs[_i].content;break;}}var reply=getReply(id,q,lastBotMsg);
+    ist.messages.push({role:"assistant",content:reply});
+    if(!S.interrogated[id])S.interrogated[id]=true;
+    ss();box.removeChild(tp);renderChat(id);updateProgress();btn.disabled=false;
+  },600+Math.random()*600);
+}
+function closeInt(){if(intClock)clearInterval(intClock);S.currentIntId=null;goTab("suspects");renderSuspects();}
+function saveIntNote(){var id=S.currentIntId;if(!id)return;S.intNotes[id]=document.getElementById("n-int").value;ss();}
+
+// SCENES
+function goScene(id,btn){S.currentScene=id;S.sceneVisited[id]=true;ss();document.querySelectorAll(".stab-btn").forEach(function(b){b.classList.remove("on");});btn.classList.add("on");renderScene(id);updateProgress();}
+function renderScene(id){
+  var sc=SCENES[id];var nid="nsc-"+id;
+  document.getElementById("scene-content").innerHTML=
+    '<div class="card">' +
+    '<div style="font-size:10px;font-family:var(--mono);color:var(--blue);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px">Scene '+id+'</div>' +
+    '<div style="font-size:16px;font-weight:700;margin-bottom:2px">'+sc.title+'</div>' +
+    '<div style="font-size:11px;color:var(--t3);font-family:var(--mono);margin-bottom:.65rem">'+sc.sub+'</div>' +
+    '<p style="font-size:12px;color:var(--t2);font-style:italic;border-left:3px solid var(--blue);padding-left:.65rem;line-height:1.7;margin-bottom:.85rem">'+sc.desc+'</p>' +
+    sc.clues.map(function(c){return '<div class="clue-row"><div class="cid">'+c.id+'</div><div class="cobj">'+c.obj+'</div><div class="cdesc">'+c.desc+'</div></div>';}).join("")+
+    '<hr><div class="nlabel">Notes — Scene '+id+'</div>' +
+    '<textarea id="'+nid+'" rows="4" placeholder="Vos observations..." oninput="sn(\''+nid+'\')">'+ln(nid)+'</textarea></div>';
+}
+
+// ENVELOPPES
+var pendingEnvId=null;
+function renderEnvelopes(){
+  var opened=S.openedEnv.length,rem=3-opened;
+  document.getElementById("eon").textContent=opened;
+  document.getElementById("erem").textContent=rem>0?"Il vous reste "+rem+" ouverture"+(rem>1?"s":""):"Quota utilise";
+  document.getElementById("env-nb").textContent=opened+"/9";
+  var g=document.getElementById("env-grid");g.innerHTML="";
+  ENVELOPES.forEach(function(e){
+    var isO=S.openedEnv.indexOf(e.id)>=0,isL=!isO&&opened>=3;
+    var div=document.createElement("div");div.className="ecard"+(isO?" eopen":isL?" elocked":"");
+    div.innerHTML='<div class="eid">'+e.id+'</div><div class="etitle">'+e.title+'</div>' +
+      '<div class="estatus">'+(isO?'<span class="tag tgr" style="font-size:8px">OUVERTE</span>':isL?'<span class="tag tgrey" style="font-size:8px">BLOQUEE</span>':'<span class="tag tg" style="font-size:8px">SCELLEE</span>')+'</div>';
+    if(!isL){if(isO)div.onclick=(function(eid){return function(){showEnv(eid);};})(e.id);else div.onclick=(function(eid){return function(){askEnv(eid);};})(e.id);}
+    g.appendChild(div);
+  });
+  if(S.openedEnv.length>0)showEnv(S.openedEnv[S.openedEnv.length-1]);
+}
+function askEnv(id){pendingEnvId=id;var e=ENVELOPES.filter(function(x){return x.id===id;})[0];document.getElementById("eml-t").textContent="Ouvrir l'enveloppe "+id+" ?";document.getElementById("eml-d").textContent=e.title+" — Action irreversible.";openModal("env-modal");}
+function confirmEnv(){if(!pendingEnvId)return;if(S.openedEnv.indexOf(pendingEnvId)<0)S.openedEnv.push(pendingEnvId);pendingEnvId=null;ss();closeModal("env-modal");renderEnvelopes();updateProgress();if(S.openedEnv.length>0)showEnv(S.openedEnv[S.openedEnv.length-1]);}
+function showEnv(id){
+  var e=ENVELOPES.filter(function(x){return x.id===id;})[0];var nid="nenv-"+id;var d=document.getElementById("env-detail");
+  d.innerHTML='<div class="edetail on" style="border-left:3px solid '+e.color+'">' +
+    '<div class="edh" style="color:'+e.color+'">ENVELOPPE '+e.id+' — '+e.title+'</div>' +
+    '<div class="edt">'+e.content+'</div>' +
+    '<hr><div class="nlabel">Notes</div>' +
+    '<textarea id="'+nid+'" rows="3" placeholder="Comment cet indice s\'articule avec le reste ?" oninput="sn(\''+nid+'\')">'+ln(nid)+'</textarea></div>';
+  d.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+// TIMELINE
+function renderTimeline(){
+  document.getElementById("tl-content").innerHTML=TL.map(function(e){return '<div class="tl-i'+(e.k?" key":"")+'"><div class="tl-time">'+e.t+'</div><div class="tl-txt">'+e.tx+'</div></div>';}).join("");
+}
+
+// VERDICT
+function renderVerdict(){
+  var g=document.getElementById("culprit-grid");
+  g.innerHTML=SUSPECTS_LIST.map(function(s){return '<div class="vopt'+(S.selectedCulprit===s.id?" vsel":"")+'" onclick="selCulp(\''+s.id+'\',this)">'+s.name+'</div>';}).join("");
+  document.getElementById("v-env").textContent=S.openedEnv.length?"Ouvertes : "+S.openedEnv.join(", "):"Aucune";
+  if(S.verdictSubmitted){
+    document.getElementById("verdict-form").style.display="none";
+    document.getElementById("v-ok").classList.add("on");
+    var s=SUSPECTS_LIST.filter(function(x){return x.id===S.selectedCulprit;})[0];
+    document.getElementById("v-sum").textContent="Coupable : "+(s?s.name:"?")+" · Env : "+(S.openedEnv.join(", ")||"-")+" · Remettez cette tablette au MJ.";
+  }
+  document.getElementById("v-mobile").value=ln("v-mobile");
+  document.getElementById("v-preuve").value=ln("v-preuve");
+}
+function selCulp(id,el){S.selectedCulprit=id;ss();document.querySelectorAll(".vopt").forEach(function(v){v.classList.remove("vsel");});el.classList.add("vsel");}
+function submitVerdict(){
+  if(!S.selectedCulprit){alert("Designez un coupable.");return;}
+  if(!ln("v-mobile").trim()||!ln("v-preuve").trim()){alert("Remplissez le mobile et la preuve decisive.");return;}
+  S.verdictSubmitted=true;ss();renderVerdict();updateProgress();
+}
+
+// PROGRESSION
+function updateProgress(){
+  var ic=Object.values(S.interrogated).filter(Boolean).length;
+  document.getElementById("p-int").textContent=ic+"/7";
+  var sc=Object.values(S.sceneVisited).filter(Boolean).length;
+  document.getElementById("p-sc").textContent=sc+"/3";
+  document.getElementById("p-env").textContent=S.openedEnv.length+"/3";
+  document.getElementById("p-verd").textContent=S.verdictSubmitted?"V":"-";
+}
+
+// MODALES
+function openModal(id){document.getElementById(id).classList.add("on");}
+function closeModal(id){document.getElementById(id).classList.remove("on");}
+// saveTeam() remplacée par joinRoom()
+
+// openExport() et copyCode() supprimés — sync Firebase automatique
+
+// RESET
+function doReset(){
+  try{var ks=Object.keys(localStorage).filter(function(k){return k.startsWith("am-")||k.startsWith("amn-");});ks.forEach(function(k){localStorage.removeItem(k);});}catch(e){}
+  ROT={};PRES={};closeModal("reset-modal");location.reload();
+}
+
+// INIT
+ls();
+(function() {
+  // Vérifier si déjà connecté à une salle
+  var savedRoom = localStorage.getItem("am-room");
+  var savedTeam = localStorage.getItem("am-team");
+  if (savedRoom && savedTeam && S.team) {
+    // Reconnexion automatique
+    ROOM_CODE = savedRoom;
+    S.team = savedTeam;
+    document.getElementById("team-pill").textContent = savedTeam;
+    // Pré-remplir les champs join
+    document.getElementById("join-room").value = savedRoom;
+    document.getElementById("join-team").value = savedTeam;
+    // Attendre que Firebase module soit chargé (1.5s)
+    setTimeout(function() {
+      if (fbInit(FIREBASE_CONFIG)) {
+        document.getElementById("join-overlay").style.display = "none";
+        fbListenPhase();
+        fbSyncTeam();
+      } else {
+        document.getElementById("join-overlay").style.display = "flex";
+      }
+    }, 1500);
+  } else {
+    document.getElementById("join-overlay").style.display = "flex";
+    document.getElementById("team-pill").textContent = "EQUIPE ?";
+  }
+})();
+renderSuspects();renderScene("A");renderTimeline();renderEnvelopes();renderVerdict();updateProgress();
+["n-general","n-tl","v-mobile","v-preuve"].forEach(function(id){var el=document.getElementById(id);if(el)el.value=ln(id);});
+</script>
+</body>
+</html>
